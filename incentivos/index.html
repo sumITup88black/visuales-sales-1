@@ -96,10 +96,6 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); }
   
   <div class="it-loadbar" id="carga">
     <span class="it-note" id="fuente-datos">Cargando datos publicados…</span>
-    <label class="it-btn it-file">Actualizar con el Excel del motor
-      <input type="file" id="archivo-motor" accept=".xlsx,.xlsm" hidden>
-    </label>
-    <span class="it-note" id="estado-carga" role="status"></span>
   </div>
 
   <div class="it-filters" id="filtros" role="group" aria-label="Filtros">
@@ -265,7 +261,6 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); }
 
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 (function () {
   var D = { rl: null, mesa: null };
@@ -657,7 +652,7 @@ window.itSearch = '';
     if (fuente0) fuente0.textContent = 'Datos: ' + (m.periodo || 'motor de incentivos') + (m.actualizado ? ' · actualizado ' + m.actualizado : '') + ' (' + d.rl.length + ' rutas, ' + d.mesa.length + ' mesas)';
   }).catch(function (e) {
     window.__errorCarga = true; window.__redibujar();
-    if (fuente0) { fuente0.className = 'it-note it-err'; fuente0.textContent = 'Todavía no hay datos publicados (' + e.message + '). Corre la macro PublicarTablero en el motor, o sube el Excel con el botón.'; }
+    if (fuente0) { fuente0.className = 'it-note it-err'; fuente0.textContent = 'Todavía no hay datos publicados (' + e.message + '). Vuelve a intentarlo en unos minutos.'; }
   });
   var inp = document.getElementById('archivo-motor');
   var est = document.getElementById('estado-carga');
