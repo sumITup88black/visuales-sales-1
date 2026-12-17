@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Tablero de incentivos · Perú TT</title>
+<style>
+:root {
+  --color-fg: #1d1b20; --color-fg-muted: #66616d; --color-bg: #ffffff; --color-panel: #faf9fb;
+  --color-border-line: #e3e0e8; --color-ok: #2e7d32; --color-warn: #c77700; --color-bad: #c62828;
+  --font-anthropic-sans: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --font-anthropic-serif: Georgia, "Times New Roman", serif;
+  --cds-font-size-caption: 12px; --cds-font-size-body: 14px; --cds-font-size-heading: 16px; --cds-font-size-title: 28px;
+  --cds-font-weight-medium: 600;
+  --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 12px; --cds-gap-lg: 20px; --cds-gap-xl: 32px;
+  --cds-pad-lg: 16px; --cds-radius: 8px;
+  --cds-text-secondary: #66616d; --cds-surface-popover: #ffffff; --cds-border: #d9d5df;
+  --cds-shadow-popover: 0 4px 16px rgba(0,0,0,.12);
+  --serie-1: #4F2170; --serie-2: #E0A43A;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --color-fg: #eeeaf2; --color-fg-muted: #a9a3b1; --color-bg: #17151a; --color-panel: #201d24;
+    --color-border-line: #36313d; --cds-text-secondary: #a9a3b1; --cds-surface-popover: #262229; --cds-border: #3d3844;
+    --serie-1: #A57FD0; --serie-2: #E7B65E; }
+}
+body { margin: 0; background: var(--color-bg); color: var(--color-fg); }
+.it-page { max-width: 1320px; margin: 0 auto; padding: 28px 24px 48px; }
+.dash-select { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg); background-color: var(--color-bg);
+  border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 6px 8px; }
+.it-loadbar { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; margin-bottom: var(--cds-gap-md); }
+.it-file { display: inline-block; }
+.it-err { color: var(--color-bad); }
+
+
+  .it-wrap { font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+  .it-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+  .it-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: var(--cds-gap-xs) 0 0; }
+  .it-take { font-size: var(--cds-font-size-body); margin: var(--cds-gap-md) 0 var(--cds-gap-lg); max-width: 70ch; line-height: 1.5; }
+  .it-take b { font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; }
+  .it-filters { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: end; margin-bottom: var(--cds-gap-lg); }
+  .it-filters label { display: flex; flex-direction: column; gap: 4px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); min-width: 150px; flex: 1 1 150px; max-width: 240px; }
+  .it-btn { font: inherit; font-size: var(--cds-font-size-caption); border: 1px solid var(--color-border-line); background-color: var(--color-panel); color: var(--color-fg); border-radius: var(--cds-radius); padding: 6px 12px; cursor: pointer; }
+  .it-btn:focus-visible, .it-tab:focus-visible, .it-th-btn:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+  .it-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--cds-gap-md); margin-bottom: var(--cds-gap-lg); }
+  .it-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+  .it-card h3 { margin: 0; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); }
+  .it-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: var(--cds-gap-xs) 0 2px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 1.2em; }
+  .it-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; font-variant-numeric: tabular-nums; }
+  .it-panel { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); margin-bottom: var(--cds-gap-lg); }
+  .it-panel h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 4px; }
+  .it-chart { position: relative; min-height: 300px; }
+  .it-chart svg { display: block; width: 100%; }
+  .it-chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+  .it-legend { display: flex; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: var(--cds-gap-sm) 0; }
+  .it-legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; background: var(--sw); }
+  .it-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 8px 10px; font-size: var(--cds-font-size-caption); color: var(--color-fg); white-space: nowrap; z-index: 5; font-variant-numeric: tabular-nums; }
+  .it-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--color-border-line); margin-bottom: var(--cds-gap-md); flex-wrap: wrap; }
+  .it-tab { font: inherit; font-size: var(--cds-font-size-body); background: none; border: none; border-bottom: 2px solid transparent; padding: 8px 12px; color: var(--color-fg-muted); cursor: pointer; }
+  .it-tab[aria-selected="true"] { color: var(--color-fg); border-bottom-color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+  .it-tools { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; margin-bottom: var(--cds-gap-sm); }
+  .it-search { font: inherit; font-size: var(--cds-font-size-caption); border: 1px solid var(--color-border-line); background-color: var(--color-bg); color: var(--color-fg); border-radius: var(--cds-radius); padding: 6px 10px; min-width: 200px; }
+  .it-tablewrap { overflow: auto; max-height: 560px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
+  .it-table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+  .it-table th { position: sticky; top: 0; background: var(--color-panel); text-align: left; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); border-bottom: 1px solid var(--color-border-line); padding: 0; white-space: nowrap; z-index: 1; }
+  .it-th-btn { font: inherit; color: inherit; background: none; border: none; padding: 8px 10px; cursor: pointer; width: 100%; text-align: inherit; }
+  .it-table th.num, .it-table td.num { text-align: right; }
+  .it-table td { padding: 6px 10px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+  .it-table tbody tr:hover td { background: color-mix(in srgb, var(--color-fg) 4%, transparent); }
+  .it-ok { background: color-mix(in srgb, var(--color-ok) 18%, transparent); }
+  .it-warn { background: color-mix(in srgb, var(--color-warn) 20%, transparent); }
+  .it-bad { background: color-mix(in srgb, var(--color-bad) 16%, transparent); }
+  .it-strong { font-weight: var(--cds-font-weight-medium); }
+  .it-flag { color: var(--color-warn); }
+  .it-count { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .it-foot { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: var(--cds-gap-lg); }
+  .it-foot ul { padding-left: 1.2em; line-height: 1.6; }
+  .it-scale { display: flex; gap: var(--cds-gap-sm); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); flex-wrap: wrap; }
+  .it-scale span { padding: 2px 8px; border-radius: 4px; }
+  @media print { .it-tablewrap { max-height: none; overflow: visible; } .it-filters button, .it-tools { display: none; } section[hidden] { display: block !important; } }
+</style>
+</head>
+<body>
+<div class="it-page">
+
+
+
+
+<div class="it-wrap">
+  <header id="encabezado">
+    <h1 class="it-title">Tablero de incentivos · Perú TT</h1>
+    <p class="it-sub">Periodo <span data-draw="periodo" data-source="kpi" data-field="PERIODO" data-row="0" class="dash-skeleton">—</span> · Sales Op · rutas lógicas y mesas</p>
+    <p class="it-take" data-read lang="es">Se liquidan <b data-draw="t_total" data-source="kpi" data-field="TOTAL" data-row="0">—</b> en incentivos: <b data-draw="t_rl" data-source="kpi" data-field="TOTAL_RL" data-row="0">—</b> por rutas y <b data-draw="t_mesa" data-source="kpi" data-field="TOTAL_MESA" data-row="0">—</b> por mesas. <b data-draw="t_rbono" data-source="kpi" data-field="RUTAS_BONO" data-row="0">—</b> de <b data-draw="t_rutas" data-source="kpi" data-field="RUTAS" data-row="0">—</b> rutas ganan algún bono, y el sell-out va al <b data-draw="t_pso" data-source="kpi" data-field="PCT_SO" data-row="0">—</b> de la cuota.</p>
+  </header>
+
+  
+  <div class="it-loadbar" id="carga">
+    <span class="it-note" id="fuente-datos">Cargando datos publicados…</span>
+    <label class="it-btn it-file">Actualizar con el Excel del motor
+      <input type="file" id="archivo-motor" accept=".xlsx,.xlsm" hidden>
+    </label>
+    <span class="it-note" id="estado-carga" role="status"></span>
+  </div>
+
+  <div class="it-filters" id="filtros" role="group" aria-label="Filtros">
+    <label>Región<select class="dash-select" data-draw="f_region" aria-label="Región" data-source="rl"></select></label>
+    <label>Distribuidor<select class="dash-select" data-draw="f_dist" aria-label="Distribuidor" data-source="rl"></select></label>
+    <label>Supervisor<select class="dash-select" data-draw="f_sup" aria-label="Supervisor" data-source="rl"></select></label>
+    <label>Canal<select class="dash-select" data-draw="f_canal" aria-label="Canal" data-source="rl"></select></label>
+    <button type="button" class="it-btn" id="limpiar">Limpiar filtros</button>
+  </div>
+
+  <div class="it-cards">
+    <div class="it-card" id="card-total" data-embeddable>
+      <h3>Total a liquidar</h3>
+      <div class="it-big dash-skeleton" data-draw="k_total" data-source="kpi" data-field="TOTAL" data-row="0">—</div>
+      <p class="it-note">Rutas + mesas, incluye prod foco y navideño</p>
+    </div>
+    <div class="it-card" id="card-rutas" data-embeddable>
+      <h3>Rutas con bono</h3>
+      <div class="it-big dash-skeleton" data-draw="k_pct_rutas" data-source="kpi" data-field="PCT_RUTAS_BONO" data-row="0">—</div>
+      <p class="it-note"><span data-draw="k_rbono" data-source="kpi" data-field="RUTAS_BONO" data-row="0">—</span> de <span data-draw="k_rutas" data-source="kpi" data-field="RUTAS" data-row="0">—</span> rutas ganan al menos un incentivo</p>
+    </div>
+    <div class="it-card" id="card-so" data-embeddable>
+      <h3>Cumplimiento sell-out</h3>
+      <div class="it-big dash-skeleton" data-draw="k_pso" data-source="kpi" data-field="PCT_SO" data-row="0">—</div>
+      <p class="it-note">Venta <span data-draw="k_cump" data-source="kpi" data-field="CUMP_SO" data-row="0">—</span> sobre cuota <span data-draw="k_cuota" data-source="kpi" data-field="CUOTA_SO" data-row="0">—</span></p>
+    </div>
+    <div class="it-card" id="card-mesas" data-embeddable>
+      <h3>Mesas con bono</h3>
+      <div class="it-big dash-skeleton" data-draw="k_mbono" data-source="kpi" data-field="MESAS_BONO" data-row="0">—</div>
+      <p class="it-note">de <span data-draw="k_mesas" data-source="kpi" data-field="MESAS" data-row="0">—</span> mesas · <span data-draw="k_tmesa" data-source="kpi" data-field="TOTAL_MESA" data-row="0">—</span></p>
+    </div>
+  </div>
+
+  <div class="it-panel" id="por-incentivo" data-embeddable>
+    <h2>Dónde se va el incentivo</h2>
+    <p class="it-note">Soles a liquidar por tipo de incentivo, separado en rutas y mesas.</p>
+    <div class="it-legend"><span id="leg-rl">Rutas</span><span id="leg-mesa">Mesas</span></div>
+    <div class="it-chart" data-draw="chart_inc" data-source="por_incentivo"></div>
+  </div>
+
+  <div class="it-tabs" role="tablist" aria-label="Detalle">
+    <button type="button" class="it-tab" role="tab" id="tab-rutas" aria-selected="true" aria-controls="rutas">Rutas</button>
+    <button type="button" class="it-tab" role="tab" id="tab-mesas" aria-selected="false" aria-controls="mesas">Mesas</button>
+    <button type="button" class="it-tab" role="tab" id="tab-supervisores" aria-selected="false" aria-controls="supervisores">Supervisores</button>
+  </div>
+
+  <section id="rutas" role="tabpanel" aria-labelledby="tab-rutas">
+    <div class="it-tools">
+      <input type="search" class="it-search" id="buscar-ruta" placeholder="Buscar ruta, vendedor o distribuidor" aria-label="Buscar ruta">
+      <select class="dash-select" id="vista-rutas" aria-label="Columnas">
+        <option value="cump">Ver cumplimiento (%)</option>
+        <option value="bonos">Ver bonos (S/)</option>
+      </select>
+      <span class="it-count" data-draw="cnt_rutas" data-source="rl_f">—</span>
+    </div>
+    <div class="it-scale"><span class="it-ok">≥ 100%</span><span class="it-warn">90% – 99.9%</span><span class="it-bad">&lt; 90%</span><span class="it-flag">⚑ ruta repetida en 2+ vendedores</span></div>
+    <div class="it-tablewrap" id="tabla-rutas-cump">
+      <table class="it-table" data-source="rl_f" data-row-key="KEY">
+        <thead><tr>
+          <th data-field="RUTA"><button type="button" class="it-th-btn" data-sort="RUTA">Ruta</button></th>
+          <th data-field="DISTRIBUIDOR"><button type="button" class="it-th-btn" data-sort="DISTRIBUIDOR">Distribuidor</button></th>
+          <th data-field="SUPERVISOR"><button type="button" class="it-th-btn" data-sort="SUPERVISOR">Supervisor</button></th>
+          <th data-field="MESA"><button type="button" class="it-th-btn" data-sort="MESA">Mesa</button></th>
+          <th data-field="CANAL"><button type="button" class="it-th-btn" data-sort="CANAL">Canal</button></th>
+          <th class="num" data-field="PCT_SO"><button type="button" class="it-th-btn" data-sort="PCT_SO">% SO total</button></th>
+          <th class="num" data-field="PCT_BISC_LET"><button type="button" class="it-th-btn" data-sort="PCT_BISC_LET">% Bisc LET</button></th>
+          <th class="num" data-field="PCT_BISC_MAY"><button type="button" class="it-th-btn" data-sort="PCT_BISC_MAY">% Bisc MAY</button></th>
+          <th class="num" data-field="PCT_GC_MAY"><button type="button" class="it-th-btn" data-sort="PCT_GC_MAY">% G&amp;C MAY</button></th>
+          <th class="num" data-field="PCT_EFECT"><button type="button" class="it-th-btn" data-sort="PCT_EFECT">% Efectividad</button></th>
+          <th class="num" data-field="CASILLAS"><button type="button" class="it-th-btn" data-sort="CASILLAS">Casillas MSL</button></th>
+          <th class="num" data-field="PCT_B2B"><button type="button" class="it-th-btn" data-sort="PCT_B2B">% B2B</button></th>
+          <th class="num" data-field="TOTAL"><button type="button" class="it-th-btn" data-sort="TOTAL">Total S/</button></th>
+        </tr></thead>
+        <tbody data-draw="tb_rutas_cump"></tbody>
+      </table>
+    </div>
+    <div class="it-tablewrap" id="tabla-rutas-bonos" hidden>
+      <table class="it-table" data-source="rl_f" data-row-key="KEY">
+        <thead><tr>
+          <th data-field="RUTA"><button type="button" class="it-th-btn" data-sort="RUTA">Ruta</button></th>
+          <th data-field="DISTRIBUIDOR"><button type="button" class="it-th-btn" data-sort="DISTRIBUIDOR">Distribuidor</button></th>
+          <th data-field="SUPERVISOR"><button type="button" class="it-th-btn" data-sort="SUPERVISOR">Supervisor</button></th>
+          <th data-field="CANAL"><button type="button" class="it-th-btn" data-sort="CANAL">Canal</button></th>
+          <th class="num" data-field="B_SO"><button type="button" class="it-th-btn" data-sort="B_SO">SO total</button></th>
+          <th class="num" data-field="B_BISC_LET"><button type="button" class="it-th-btn" data-sort="B_BISC_LET">Bisc LET</button></th>
+          <th class="num" data-field="B_BISC_MAY"><button type="button" class="it-th-btn" data-sort="B_BISC_MAY">Bisc MAY</button></th>
+          <th class="num" data-field="B_GC_MAY"><button type="button" class="it-th-btn" data-sort="B_GC_MAY">G&amp;C MAY</button></th>
+          <th class="num" data-field="B_EFECT"><button type="button" class="it-th-btn" data-sort="B_EFECT">Efectividad</button></th>
+          <th class="num" data-field="B_CASILLAS"><button type="button" class="it-th-btn" data-sort="B_CASILLAS">Casillas</button></th>
+          <th class="num" data-field="B_PHASING"><button type="button" class="it-th-btn" data-sort="B_PHASING">Phasing</button></th>
+          <th class="num" data-field="B_B2B"><button type="button" class="it-th-btn" data-sort="B_B2B">B2B</button></th>
+          <th class="num" data-field="PROD_FOCO"><button type="button" class="it-th-btn" data-sort="PROD_FOCO">Prod foco</button></th>
+          <th class="num" data-field="NAVIDENO"><button type="button" class="it-th-btn" data-sort="NAVIDENO">Navideño</button></th>
+          <th class="num" data-field="TOTAL"><button type="button" class="it-th-btn" data-sort="TOTAL">Total S/</button></th>
+        </tr></thead>
+        <tbody data-draw="tb_rutas_bonos"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="mesas" role="tabpanel" aria-labelledby="tab-mesas" hidden>
+    <div class="it-tools"><span class="it-count" data-draw="cnt_mesas" data-source="mesa_f">—</span></div>
+    <div class="it-tablewrap">
+      <table class="it-table" data-source="mesa_f" data-row-key="KEY">
+        <thead><tr>
+          <th data-field="MESA"><button type="button" class="it-th-btn" data-sort-m="MESA">Mesa</button></th>
+          <th data-field="SUPERVISOR"><button type="button" class="it-th-btn" data-sort-m="SUPERVISOR">Supervisor</button></th>
+          <th data-field="DISTRIBUIDOR"><button type="button" class="it-th-btn" data-sort-m="DISTRIBUIDOR">Distribuidor</button></th>
+          <th data-field="CANAL"><button type="button" class="it-th-btn" data-sort-m="CANAL">Canal</button></th>
+          <th class="num" data-field="RUTAS"><button type="button" class="it-th-btn" data-sort-m="RUTAS">Rutas</button></th>
+          <th class="num" data-field="PCT_SO"><button type="button" class="it-th-btn" data-sort-m="PCT_SO">% SO total</button></th>
+          <th class="num" data-field="PCT_BISC_LET"><button type="button" class="it-th-btn" data-sort-m="PCT_BISC_LET">% Bisc LET</button></th>
+          <th class="num" data-field="PCT_BISC_MAY"><button type="button" class="it-th-btn" data-sort-m="PCT_BISC_MAY">% Bisc MAY</button></th>
+          <th class="num" data-field="PCT_EFECT"><button type="button" class="it-th-btn" data-sort-m="PCT_EFECT">% Efectividad</button></th>
+          <th class="num" data-field="CASILLAS"><button type="button" class="it-th-btn" data-sort-m="CASILLAS">Casillas MSL</button></th>
+          <th class="num" data-field="PCT_B2B"><button type="button" class="it-th-btn" data-sort-m="PCT_B2B">% B2B</button></th>
+          <th class="num" data-field="REGULARES"><button type="button" class="it-th-btn" data-sort-m="REGULARES">Regulares S/</button></th>
+          <th class="num" data-field="NAVIDENO"><button type="button" class="it-th-btn" data-sort-m="NAVIDENO">Navideño S/</button></th>
+          <th class="num" data-field="TOTAL"><button type="button" class="it-th-btn" data-sort-m="TOTAL">Total S/</button></th>
+        </tr></thead>
+        <tbody data-draw="tb_mesas"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="supervisores" role="tabpanel" aria-labelledby="tab-supervisores" hidden>
+    <div class="it-tablewrap">
+      <table class="it-table" data-source="por_sup" data-row-key="SUPERVISOR">
+        <thead><tr>
+          <th data-field="SUPERVISOR">Supervisor</th>
+          <th class="num" data-field="RUTAS">Rutas</th>
+          <th class="num" data-field="RUTAS_BONO">Rutas con bono</th>
+          <th class="num" data-field="CUOTA_SO">Cuota SO S/</th>
+          <th class="num" data-field="CUMP_SO">Venta SO S/</th>
+          <th class="num" data-field="PCT_SO">% SO total</th>
+          <th class="num" data-field="BONO_RL">Bono rutas S/</th>
+          <th class="num" data-field="BONO_MESA">Bono mesas S/</th>
+          <th class="num" data-field="TOTAL">Total S/</th>
+        </tr></thead>
+        <tbody data-draw="tb_sup"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details class="it-foot" id="notas">
+    <summary>Cómo se calcula y notas</summary>
+    <ul>
+      <li>% SO total = venta sell-out (sin venta bonificada) ÷ cuota de la ruta. Las rutas que tienen fila LET y MAY se juntan en una sola: LET UNIFICADA si tienen MSL o efectividad, si no MAY UNIFICADA.</li>
+      <li>Bonos de rango: se busca el tramo de Tbl_Incentivos donde cae el %, por canal y sales group. Bono B2B solo se paga si pasa el candado (LET: cobertura B2B mayor a 15 %; MAY: avance Biscuits B2B de 100 % o más).</li>
+      <li>Casillas MSL: SKUs foco de la ruta que llegan al 100 % de su cuota de impactos; de 5 a 7 casillas pagan S/ 15 c/u y de 8 a 12 (8 a 10 en mesa), S/ 20 c/u.</li>
+      <li>Phasing (MAY): S/ 350 especializado o S/ 240 mixto si la ruta llega a 90 % del SO total y cumplió el corte de phasing.</li>
+      <li>⚑ Ruta repetida: el mismo código de ruta lógica está en dos vendedores (viajeros de DIGOSAC). Su venta, efectividad e impactos MSL se cuentan completos en las dos filas; revísalas antes de pagar.</li>
+      <li>Fuente: Motor de incentivos PE TT (Excel), publicado con la macro PublicarTablero.</li>
+    </ul>
+  </details>
+</div>
+
+
+
+
+
+
+
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+(function () {
+  var D = { rl: null, mesa: null };
+  var defaults = { region: '', dist: '', sup: '', canal: '' };
+  var params = Object.assign({}, defaults);
+  var calcs = {}, draws = {}, made = new Map();
+  function runDraw(name) {
+    var fn = draws[name]; if (!fn) return;
+    document.querySelectorAll('[data-draw="' + name + '"]').forEach(function (el) {
+      try {
+        if (typeof fn === 'function') fn(el);
+        else { if (!made.has(el)) { el.replaceChildren(); made.set(el, fn.mount(el)); } fn.update(el, made.get(el)); }
+      } catch (e) { console.error('Error dibujando ' + name, e); }
+    });
+  }
+  function runAll() { Object.keys(draws).forEach(runDraw); }
+  window.dash = {
+    colors: ['var(--serie-1)', 'var(--serie-2)'],
+    params: function () { return Object.assign({}, params); },
+    setParams: function (p) { params = Object.assign({}, params, p); runAll(); },
+    resetParams: function () { params = Object.assign({}, defaults); runAll(); },
+    setLink: function (id) { try { history.replaceState(null, '', '#' + id); } catch (e) {} },
+    calc: function (id, spec) { calcs[id] = spec; },
+    data: function (id) {
+      if (id in D) return D[id] ? { status: 'ok', data: D[id] } : { status: window.__errorCarga ? 'error' : 'loading', data: [] };
+      var c = calcs[id]; if (!c) return { status: 'missing', data: [] };
+      for (var k = 0; k < c.inputs.length; k++) { var st = window.dash.data(c.inputs[k]); if (st.status !== 'ok') return { status: st.status, data: null }; }
+      try { return { status: 'ok', data: c.fn.apply(null, c.inputs.map(function (i) { return window.dash.data(i).data; })) }; }
+      catch (e) { console.error(e); return { status: 'error', data: null }; }
+    },
+    draw: function (name, fn) { if (fn === undefined) return runDraw(name); draws[name] = fn; },
+    onData: function () {}
+  };
+  window.__redibujar = runAll;
+  window.__setDatos = function (nuevo) { D.rl = nuevo.rl; D.mesa = nuevo.mesa; params = Object.assign({}, defaults); runAll(); };
+})();
+</script>
+<script>
+
+// ---------- cálculos con los filtros de la página
+dash.calc('rl_f', {
+  title: 'Rutas filtradas',
+  description: 'Filas de Incentivo_RL que cumplen los filtros de región, distribuidor, supervisor y canal.',
+  inputs: ['rl'],
+  fn: (rl) => {
+    const p = dash.params();
+    return rl.filter((r) => (!p.region || r.REGION === p.region) && (!p.dist || r.DISTRIBUIDOR === p.dist) &&
+      (!p.sup || r.SUPERVISOR === p.sup) && (!p.canal || String(r.CANAL).replace(' UNIFICADA', '') === p.canal));
+  }
+});
+dash.calc('mesa_f', {
+  title: 'Mesas filtradas',
+  description: 'Filas de Incentivo_MESA que cumplen los filtros de la página.',
+  inputs: ['mesa'],
+  fn: (mesa) => {
+    const p = dash.params();
+    return mesa.filter((r) => (!p.region || r.REGION === p.region) && (!p.dist || r.DISTRIBUIDOR === p.dist) &&
+      (!p.sup || r.SUPERVISOR === p.sup) && (!p.canal || r.CANAL === p.canal));
+  }
+});
+dash.calc('kpi', {
+  title: 'Totales del filtro',
+  description: 'Suma de incentivos, rutas con bono y cumplimiento de sell-out de lo filtrado.',
+  inputs: ['rl', 'mesa'],
+  fn: (rl, mesa) => {
+    const p = dash.params();
+    const okR = (r) => (!p.region || r.REGION === p.region) && (!p.dist || r.DISTRIBUIDOR === p.dist) && (!p.sup || r.SUPERVISOR === p.sup);
+    const R = rl.filter((r) => okR(r) && (!p.canal || String(r.CANAL).replace(' UNIFICADA', '') === p.canal));
+    const M = mesa.filter((r) => okR(r) && (!p.canal || r.CANAL === p.canal));
+    const s = (rows, f) => rows.reduce((a, r) => a + (+r[f] || 0), 0);
+    const totalRL = s(R, 'TOTAL'), totalM = s(M, 'TOTAL'), cuota = s(R, 'CUOTA_SO'), cump = s(R, 'CUMP_SO');
+    const conBono = R.filter((r) => (+r.TOTAL || 0) > 0).length;
+    return [{
+      PERIODO: rl.length ? rl[0].PERIODO : '',
+      TOTAL: totalRL + totalM, TOTAL_RL: totalRL, TOTAL_MESA: totalM,
+      RUTAS: R.length, RUTAS_BONO: conBono, PCT_RUTAS_BONO: R.length ? conBono / R.length : 0,
+      MESAS: M.length, MESAS_BONO: M.filter((r) => (+r.TOTAL || 0) > 0).length,
+      CUOTA_SO: cuota, CUMP_SO: cump, PCT_SO: cuota ? cump / cuota : 0
+    }];
+  }
+});
+dash.calc('por_incentivo', {
+  title: 'Soles por tipo de incentivo',
+  description: 'Suma de cada columna de bono en rutas y en mesas, con los filtros de la página.',
+  inputs: ['rl', 'mesa'],
+  fn: (rl, mesa) => {
+    const p = dash.params();
+    const okR = (r) => (!p.region || r.REGION === p.region) && (!p.dist || r.DISTRIBUIDOR === p.dist) && (!p.sup || r.SUPERVISOR === p.sup);
+    const R = rl.filter((r) => okR(r) && (!p.canal || String(r.CANAL).replace(' UNIFICADA', '') === p.canal));
+    const M = mesa.filter((r) => okR(r) && (!p.canal || r.CANAL === p.canal));
+    const s = (rows, f) => rows.reduce((a, r) => a + (+r[f] || 0), 0);
+    const tipos = [['Sell-out total', 'B_SO'], ['Efectividad', 'B_EFECT'], ['Biscuits LET', 'B_BISC_LET'], ['Casillas MSL', 'B_CASILLAS'],
+      ['Biscuits MAY', 'B_BISC_MAY'], ['G&C MAY', 'B_GC_MAY'], ['Phasing MAY', 'B_PHASING'], ['B2B', 'B_B2B'], ['Prod foco', 'PROD_FOCO'], ['Navideño', 'NAVIDENO']];
+    return tipos.map(([INCENTIVO, f]) => {
+      const RL = s(R, f), MESA = f === 'PROD_FOCO' ? 0 : s(M, f);
+      return { INCENTIVO, RL, MESA, TOTAL: RL + MESA };
+    }).sort((a, b) => b.TOTAL - a.TOTAL);
+  }
+});
+dash.calc('por_sup', {
+  title: 'Incentivos por supervisor',
+  description: 'Rutas, cumplimiento de sell-out y soles a liquidar por supervisor, con los filtros de la página.',
+  inputs: ['rl', 'mesa'],
+  fn: (rl, mesa) => {
+    const p = dash.params();
+    const okR = (r) => (!p.region || r.REGION === p.region) && (!p.dist || r.DISTRIBUIDOR === p.dist) && (!p.sup || r.SUPERVISOR === p.sup);
+    const R = rl.filter((r) => okR(r) && (!p.canal || String(r.CANAL).replace(' UNIFICADA', '') === p.canal));
+    const M = mesa.filter((r) => okR(r) && (!p.canal || r.CANAL === p.canal));
+    const by = new Map();
+    const get = (k) => { if (!by.has(k)) by.set(k, { SUPERVISOR: k, RUTAS: 0, RUTAS_BONO: 0, CUOTA_SO: 0, CUMP_SO: 0, BONO_RL: 0, BONO_MESA: 0 }); return by.get(k); };
+    R.forEach((r) => { const o = get(r.SUPERVISOR); o.RUTAS++; if ((+r.TOTAL || 0) > 0) o.RUTAS_BONO++; o.CUOTA_SO += +r.CUOTA_SO || 0; o.CUMP_SO += +r.CUMP_SO || 0; o.BONO_RL += +r.TOTAL || 0; });
+    M.forEach((r) => { get(r.SUPERVISOR).BONO_MESA += +r.TOTAL || 0; });
+    return [...by.values()].map((o) => ({ ...o, PCT_SO: o.CUOTA_SO ? o.CUMP_SO / o.CUOTA_SO : 0, TOTAL: o.BONO_RL + o.BONO_MESA }))
+      .sort((a, b) => b.TOTAL - a.TOTAL);
+  }
+});
+
+// ---------- formatos
+window.itFmt = {
+  soles: (v) => 'S/ ' + d3.format(',.0f')(+v || 0),
+  solesK: (v) => { v = +v || 0; return 'S/ ' + (Math.abs(v) >= 1e6 ? d3.format('.2f')(v / 1e6) + ' M' : Math.abs(v) >= 1e4 ? d3.format(',.1f')(v / 1e3) + ' K' : d3.format(',.0f')(v)); },
+  pct: (v) => (v === null || v === undefined || v === '' || isNaN(+v)) ? '–' : d3.format('.1%')(+v),
+  int: (v) => d3.format(',.0f')(+v || 0),
+  cls: (v) => (v === null || v === undefined || v === '' || isNaN(+v) || +v === 0) ? '' : (+v >= 1 ? 'it-ok' : +v >= 0.9 ? 'it-warn' : 'it-bad')
+};
+
+</script>
+<script>
+
+// ---------- textos y tarjetas
+(function () {
+  const F = window.itFmt;
+  const kp = (name, field, fmt) => dash.draw(name, (el) => {
+    const k = dash.data('kpi');
+    el.classList.toggle('dash-skeleton', k.status === 'loading');
+    if (k.status !== 'ok' || !k.data || !k.data.length) { el.textContent = '—'; return; }
+    el.textContent = fmt(k.data[0][field]);
+  });
+  kp('periodo', 'PERIODO', (v) => v || '—');
+  kp('t_total', 'TOTAL', F.soles); kp('t_rl', 'TOTAL_RL', F.soles); kp('t_mesa', 'TOTAL_MESA', F.soles);
+  kp('t_rbono', 'RUTAS_BONO', F.int); kp('t_rutas', 'RUTAS', F.int); kp('t_pso', 'PCT_SO', F.pct);
+  kp('k_total', 'TOTAL', F.soles); kp('k_pct_rutas', 'PCT_RUTAS_BONO', F.pct); kp('k_rbono', 'RUTAS_BONO', F.int); kp('k_rutas', 'RUTAS', F.int);
+  kp('k_pso', 'PCT_SO', F.pct); kp('k_cump', 'CUMP_SO', F.solesK); kp('k_cuota', 'CUOTA_SO', F.solesK);
+  kp('k_mbono', 'MESAS_BONO', F.int); kp('k_mesas', 'MESAS', F.int); kp('k_tmesa', 'TOTAL_MESA', F.soles);
+})();
+
+// ---------- filtros
+(function () {
+  const opts = (field, label, param, mapFn) => dash.draw(param === 'region' ? 'f_region' : param === 'dist' ? 'f_dist' : param === 'sup' ? 'f_sup' : 'f_canal', (sel) => {
+    const d = dash.data('rl'); const p = dash.params();
+    let rows = d.status === 'ok' ? d.data : [];
+    if (param === 'dist' && p.region) rows = rows.filter((r) => r.REGION === p.region);
+    if (param === 'sup') rows = rows.filter((r) => (!p.region || r.REGION === p.region) && (!p.dist || r.DISTRIBUIDOR === p.dist));
+    const vals = [...new Set(rows.map((r) => mapFn ? mapFn(r[field]) : r[field]).filter(Boolean))].sort();
+    sel.replaceChildren(new Option(label, ''), ...vals.map((v) => new Option(v, v)));
+    sel.value = p[param] && vals.includes(p[param]) ? p[param] : '';
+    sel.onchange = () => {
+      const upd = { [param]: sel.value || null };
+      if (param === 'region') { upd.dist = null; upd.sup = null; }
+      if (param === 'dist') upd.sup = null;
+      dash.setParams(upd);
+    };
+  });
+  opts('REGION', 'Todas las regiones', 'region');
+  opts('DISTRIBUIDOR', 'Todos los distribuidores', 'dist');
+  opts('SUPERVISOR', 'Todos los supervisores', 'sup');
+  opts('CANAL', 'Todos los canales', 'canal', (v) => String(v).replace(' UNIFICADA', ''));
+  document.querySelectorAll('#limpiar').forEach((b) => b.addEventListener('click', () => dash.resetParams()));
+})();
+
+// ---------- pestañas
+(function () {
+  const tabs = [...document.querySelectorAll('.it-tab')];
+  const show = (id) => {
+    tabs.forEach((t) => {
+      const on = t.getAttribute('aria-controls') === id;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      document.querySelectorAll('#' + t.getAttribute('aria-controls')).forEach((s) => { s.hidden = !on; });
+    });
+    dash.setLink(id);
+  };
+  tabs.forEach((t) => t.addEventListener('click', () => show(t.getAttribute('aria-controls'))));
+  const h = (location.hash || '').slice(1);
+  if (['rutas', 'mesas', 'supervisores'].includes(h)) show(h);
+  window.addEventListener('beforeprint', () => document.querySelectorAll('[role=tabpanel]').forEach((s) => { s.hidden = false; }));
+})();
+
+</script>
+<script>
+
+// ---------- gráfico por incentivo
+document.querySelectorAll('#leg-rl').forEach((e) => e.style.setProperty('--sw', dash.colors[0]));
+document.querySelectorAll('#leg-mesa').forEach((e) => e.style.setProperty('--sw', dash.colors[1]));
+dash.draw('chart_inc', {
+  mount: (el) => {
+    const tip = document.createElement('div'); tip.className = 'it-tip'; tip.hidden = true;
+    const svg = d3.create('svg').attr('role', 'img').attr('aria-label', 'Barras horizontales de soles a liquidar por tipo de incentivo, en rutas y mesas');
+    el.append(svg.node(), tip);
+    return { svg, tip };
+  },
+  update: (el, made) => {
+    const d = dash.data('por_incentivo'); const F = window.itFmt;
+    const { svg, tip } = made;
+    svg.selectAll('*').remove();
+    if (d.status !== 'ok' || !d.data) {
+      svg.attr('height', 40).append('text').attr('x', 0).attr('y', 20).text(d.status === 'error' ? 'No se pudo cargar el gráfico.' : '—');
+      return;
+    }
+    const rows = d.data.filter((r) => r.TOTAL > 0);
+    if (!rows.length) { svg.attr('height', 40).append('text').attr('x', 0).attr('y', 20).text('Sin incentivos con estos filtros.'); return; }
+    const W = Math.max(280, el.clientWidth);
+    const tmp = svg.append('g');
+    const lw = d3.max(rows, (r) => { const t = tmp.append('text').text(r.INCENTIVO); const w = t.node().getComputedTextLength(); t.remove(); return w; }) || 80;
+    const vw = d3.max(rows, (r) => { const t = tmp.append('text').text(F.solesK(r.TOTAL)); const w = t.node().getComputedTextLength(); t.remove(); return w; }) || 50;
+    tmp.remove();
+    const m = { l: lw + 12, r: vw + 12, t: 4, b: 4 }, bh = 22, gap = 8;
+    const H = m.t + m.b + rows.length * (bh + gap);
+    svg.attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+    const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.TOTAL)]).range([0, W - m.l - m.r]);
+    const g = svg.append('g').attr('transform', `translate(${m.l},${m.t})`);
+    const row = g.selectAll('g').data(rows).join('g').attr('transform', (r, i) => `translate(0,${i * (bh + gap)})`);
+    row.append('text').attr('x', -8).attr('y', bh / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text((r) => r.INCENTIVO);
+    row.append('rect').attr('height', bh).attr('width', (r) => x(r.RL)).attr('rx', 2).style('fill', dash.colors[0]);
+    row.append('rect').attr('x', (r) => x(r.RL)).attr('height', bh).attr('width', (r) => x(r.MESA)).attr('rx', 2).style('fill', dash.colors[1]);
+    row.append('text').attr('x', (r) => x(r.TOTAL) + 6).attr('y', bh / 2).attr('dy', '0.35em').text((r) => F.solesK(r.TOTAL));
+    row.append('rect').attr('x', -m.l).attr('width', W).attr('height', bh + gap).attr('y', -gap / 2).style('fill', 'transparent')
+      .on('pointermove', (ev, r) => {
+        tip.hidden = false;
+        tip.replaceChildren();
+        [[r.INCENTIVO, true], ['Rutas: ' + F.soles(r.RL)], ['Mesas: ' + F.soles(r.MESA)], ['Total: ' + F.soles(r.TOTAL)]].forEach(([t, b]) => {
+          const dv = document.createElement('div'); dv.textContent = t; if (b) dv.className = 'it-strong'; tip.append(dv);
+        });
+        const [px, py] = d3.pointer(ev, el);
+        const tw = tip.offsetWidth;
+        tip.style.left = Math.min(Math.max(0, px + 12), el.clientWidth - tw) + 'px';
+        tip.style.top = (py + 12) + 'px';
+      })
+      .on('pointerleave', () => { tip.hidden = true; });
+  }
+});
+
+// ---------- tablas
+window.itSort = { rutas: { k: 'TOTAL', dir: -1 }, mesas: { k: 'TOTAL', dir: -1 } };
+window.itSearch = '';
+(function () {
+  const F = window.itFmt;
+  const cmp = (s) => (a, b) => {
+    const va = a[s.k], vb = b[s.k];
+    if (typeof va === 'number' || typeof vb === 'number') return s.dir * ((+va || -1e15) - (+vb || -1e15));
+    return s.dir * String(va || '').localeCompare(String(vb || ''));
+  };
+  const td = (tr, text, cls) => { const c = document.createElement('td'); c.textContent = text; if (cls) c.className = cls; tr.append(c); };
+  const rutas = (body, cols) => {
+    const d = dash.data('rl_f');
+    if (d.status !== 'ok' || !d.data) {
+      const tr = document.createElement('tr'); td(tr, d.status === 'error' ? 'No se pudo cargar la tabla.' : 'Cargando…'); body.replaceChildren(tr); return;
+    }
+    const q = window.itSearch.trim().toUpperCase();
+    const rows = d.data.filter((r) => !q || [r.RUTA, r.VENDEDOR, r.DISTRIBUIDOR, r.SUPERVISOR, r.MESA].some((v) => String(v || '').toUpperCase().includes(q)))
+      .slice().sort(cmp(window.itSort.rutas));
+    body.replaceChildren(...rows.map((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(r.KEY);
+      cols(tr, r); return tr;
+    }));
+    if (!rows.length) { const tr = document.createElement('tr'); td(tr, 'Ninguna ruta coincide.'); body.replaceChildren(tr); }
+  };
+  dash.draw('tb_rutas_cump', (body) => rutas(body, (tr, r) => {
+    td(tr, (r.RL_REPETIDA === 'SI' ? '⚑ ' : '') + r.RUTA, r.RL_REPETIDA === 'SI' ? 'it-flag' : '');
+    td(tr, r.DISTRIBUIDOR); td(tr, r.SUPERVISOR); td(tr, r.MESA); td(tr, r.CANAL);
+    ['PCT_SO', 'PCT_BISC_LET', 'PCT_BISC_MAY', 'PCT_GC_MAY', 'PCT_EFECT'].forEach((f) => td(tr, F.pct(r[f]), 'num ' + F.cls(r[f])));
+    td(tr, r.CASILLAS === null ? '–' : F.int(r.CASILLAS), 'num');
+    td(tr, F.pct(r.PCT_B2B), 'num ' + F.cls(r.PCT_B2B));
+    td(tr, F.soles(r.TOTAL), 'num it-strong');
+  }));
+  dash.draw('tb_rutas_bonos', (body) => rutas(body, (tr, r) => {
+    td(tr, (r.RL_REPETIDA === 'SI' ? '⚑ ' : '') + r.RUTA, r.RL_REPETIDA === 'SI' ? 'it-flag' : '');
+    td(tr, r.DISTRIBUIDOR); td(tr, r.SUPERVISOR); td(tr, r.CANAL);
+    ['B_SO', 'B_BISC_LET', 'B_BISC_MAY', 'B_GC_MAY', 'B_EFECT', 'B_CASILLAS', 'B_PHASING', 'B_B2B', 'PROD_FOCO', 'NAVIDENO'].forEach((f) => td(tr, +r[f] ? F.soles(r[f]) : '–', 'num'));
+    td(tr, F.soles(r.TOTAL), 'num it-strong');
+  }));
+  dash.draw('cnt_rutas', (el) => {
+    const d = dash.data('rl_f');
+    el.textContent = d.status === 'ok' && d.data ? `${F.int(d.data.length)} rutas` : '—';
+  });
+  dash.draw('tb_mesas', (body) => {
+    const d = dash.data('mesa_f');
+    if (d.status !== 'ok' || !d.data) { const tr = document.createElement('tr'); td(tr, d.status === 'error' ? 'No se pudo cargar la tabla.' : 'Cargando…'); body.replaceChildren(tr); return; }
+    const rows = d.data.slice().sort(cmp(window.itSort.mesas));
+    body.replaceChildren(...rows.map((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(r.KEY);
+      td(tr, r.MESA); td(tr, r.SUPERVISOR); td(tr, r.DISTRIBUIDOR); td(tr, r.CANAL); td(tr, F.int(r.RUTAS), 'num');
+      ['PCT_SO', 'PCT_BISC_LET', 'PCT_BISC_MAY', 'PCT_EFECT'].forEach((f) => td(tr, F.pct(r[f]), 'num ' + F.cls(r[f])));
+      td(tr, F.int(r.CASILLAS), 'num'); td(tr, F.pct(r.PCT_B2B), 'num ' + F.cls(r.PCT_B2B));
+      td(tr, F.soles(r.REGULARES), 'num'); td(tr, +r.NAVIDENO ? F.soles(r.NAVIDENO) : '–', 'num'); td(tr, F.soles(r.TOTAL), 'num it-strong');
+      return tr;
+    }));
+    if (!rows.length) { const tr = document.createElement('tr'); td(tr, 'Ninguna mesa con estos filtros.'); body.replaceChildren(tr); }
+  });
+  dash.draw('cnt_mesas', (el) => { const d = dash.data('mesa_f'); el.textContent = d.status === 'ok' && d.data ? `${F.int(d.data.length)} mesas` : '—'; });
+  dash.draw('tb_sup', (body) => {
+    const d = dash.data('por_sup');
+    if (d.status !== 'ok' || !d.data) { const tr = document.createElement('tr'); td(tr, d.status === 'error' ? 'No se pudo cargar la tabla.' : 'Cargando…'); body.replaceChildren(tr); return; }
+    body.replaceChildren(...d.data.map((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(r.SUPERVISOR);
+      td(tr, r.SUPERVISOR); td(tr, F.int(r.RUTAS), 'num'); td(tr, F.int(r.RUTAS_BONO), 'num');
+      td(tr, F.soles(r.CUOTA_SO), 'num'); td(tr, F.soles(r.CUMP_SO), 'num'); td(tr, F.pct(r.PCT_SO), 'num ' + F.cls(r.PCT_SO));
+      td(tr, F.soles(r.BONO_RL), 'num'); td(tr, F.soles(r.BONO_MESA), 'num'); td(tr, F.soles(r.TOTAL), 'num it-strong');
+      return tr;
+    }));
+  });
+
+  // controles de las tablas (solo escuchan)
+  document.querySelectorAll('#buscar-ruta').forEach((inp) => inp.addEventListener('input', () => {
+    window.itSearch = inp.value; dash.draw('tb_rutas_cump'); dash.draw('tb_rutas_bonos');
+  }));
+  document.querySelectorAll('#vista-rutas').forEach((sel) => sel.addEventListener('change', () => {
+    document.querySelectorAll('#tabla-rutas-cump').forEach((e) => { e.hidden = sel.value !== 'cump'; });
+    document.querySelectorAll('#tabla-rutas-bonos').forEach((e) => { e.hidden = sel.value !== 'bonos'; });
+  }));
+  const sorter = (attr, key, draws) => document.querySelectorAll(`[${attr}]`).forEach((b) => b.addEventListener('click', () => {
+    const k = b.getAttribute(attr); const s = window.itSort[key];
+    if (s.k === k) s.dir = -s.dir; else { s.k = k; s.dir = /^(PCT|B_|TOTAL|CASILLAS|RUTAS|REGULARES|NAVIDENO|PROD)/.test(k) ? -1 : 1; }
+    document.querySelectorAll(`[${attr}]`).forEach((o) => o.closest('th').setAttribute('aria-sort', o.getAttribute(attr) === s.k ? (s.dir > 0 ? 'ascending' : 'descending') : 'none'));
+    draws.forEach((n) => dash.draw(n));
+  }));
+  sorter('data-sort', 'rutas', ['tb_rutas_cump', 'tb_rutas_bonos']);
+  sorter('data-sort-m', 'mesas', ['tb_mesas']);
+})();
+
+</script>
+<script>
+(function () {
+  function num(v) { if (v === null || v === undefined || v === '' || v === '-') return null; var n = +v; return isNaN(n) ? null : n; }
+  function txt(v) { if (v === null || v === undefined) return ''; if (typeof v === 'number' && Number.isInteger(v)) return String(v); return String(v).trim(); }
+  function tabla(ws, filaClave) {
+    var a = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null, blankrows: true });
+    var hi = -1, ci = -1;
+    for (var i = 0; i < Math.min(a.length, 20); i++) { var j = (a[i] || []).indexOf(filaClave); if (j >= 0) { hi = i; ci = j; break; } }
+    if (hi < 0) throw new Error('No encontré la columna "' + filaClave + '" en los encabezados.');
+    var h = a[hi].map(function (x) { return x === null ? '' : String(x); });
+    return a.slice(hi + 1).filter(function (r) { return typeof r[ci] === 'number'; }).map(function (r) {
+      var o = {}; h.forEach(function (k, i) { if (k && !(k in o)) o[k] = r[i]; }); return o;
+    });
+  }
+  function leer(wb) {
+    var wsR = wb.Sheets['Incentivo_RL'], wsM = wb.Sheets['Incentivo_MESA'];
+    if (!wsR || !wsM) throw new Error('El archivo no tiene las hojas Incentivo_RL e Incentivo_MESA del motor.');
+    return mapear(tabla(wsR, 'Fila input'), tabla(wsM, 'Fila RL'));
+  }
+  function mapear(R, M) {
+    if (!R.length) throw new Error('Incentivo_RL no tiene rutas calculadas. Abre el motor en Excel, deja que calcule y guárdalo antes de subirlo.');
+    var rl = R.map(function (r) { return {
+      KEY: txt(r['RUTA LOGICA']) + '|' + txt(r['CODIGO VENDEDOR']), PERIODO: txt(r['Periodo']), REGION: txt(r['REGION']),
+      DISTRIBUIDOR: txt(r['DISTRIBUIDOR']), SUPERVISOR: txt(r['SUPERVISOR']), MESA: txt(r['MESA']), CANAL: txt(r['CANAL']),
+      RUTA: txt(r['RUTA LOGICA']), VENDEDOR: txt(r['CODIGO VENDEDOR']), TIPO: txt(r['tipo']), SALES_GROUP: txt(r['SALES GROUP']),
+      CUOTA_SO: num(r['SO TOTAL']), CUMP_SO: num(r['CUMP SO TOTAL']), PCT_SO: num(r['% CUMP SO TOTAL']),
+      PCT_BISC_LET: num(r['% CUMP SO BISC LET']), PCT_BISC_MAY: num(r['% CUMP SO BISC MAY']), PCT_GC_MAY: num(r['% CUMP SO G&C MAY']),
+      PCT_EFECT: num(r['% EFECTIVIDAD']), PCT_B2B: num(r['% CUMP B2B']), CASILLAS: num(r['CASILLAS']), PCT_MSL: num(r['CUMP MSL']),
+      B_SO: num(r['R_LIQUIDACION SO TOTAL']), B_BISC_LET: num(r['R_LIQUIDACION SO BISC (LET)']), B_BISC_MAY: num(r['R_LIQUIDACION SO BISC (MAY)']),
+      B_GC_MAY: num(r['R_LIQUIDACION SO G&C (MAY)']), B_EFECT: num(r['R_LIQUIDACION EFECTIVIDAD']), B_CASILLAS: num(r['R_LIQUIDACION CASILLAS MSL']),
+      B_PHASING: num(r['R_LIQUIDACION SO MAY (PHASING)']), B_B2B: num(r['R_LIQUIDACION SO B2B FINAL']),
+      REGULARES: num(r['INCENTIVOS REGULARES']), PROD_FOCO: num(r['INCENTIVO PROD FOCO']), NAVIDENO: num(r['INCENTIVO NAVIDEÑO']),
+      TOTAL: num(r['TOTAL A LIQUIDAR']), RL_REPETIDA: txt(r['RL REPETIDA']) }; });
+    var mesa = M.map(function (r) { return {
+      KEY: txt(r['MESA']) + '|' + txt(r['SUPERVISOR']), REGION: txt(r['REGION']), DISTRIBUIDOR: txt(r['DISTRIBUIDOR']), SUPERVISOR: txt(r['SUPERVISOR']),
+      MESA: txt(r['MESA']), CANAL: txt(r['CANAL']), SALES_GROUP: txt(r['SALES GROUP']), RUTAS: num(r['N° rutas']),
+      CUOTA_SO: num(r['CUOTA SO TOTAL']), CUMP_SO: num(r['CUMP SO TOTAL']), PCT_SO: num(r['% CUMP SO TOTAL']),
+      PCT_BISC_LET: num(r['% CUMP SO BISC LET']), PCT_BISC_MAY: num(r['% CUMP SO BISC MAY']), PCT_GC_MAY: num(r['% CUMP SO G&C MAY']),
+      PCT_EFECT: num(r['% EFECTIVIDAD']), PCT_B2B: num(r['% CUMP B2B']), CASILLAS: num(r['CASILLAS']), PCT_MSL: num(r['CUMP MSL']),
+      B_SO: num(r['R_LIQUIDACION SO TOTAL']), B_BISC_LET: num(r['R_LIQUIDACION SO BISC (LET)']), B_BISC_MAY: num(r['R_LIQUIDACION SO BISC (MAY)']),
+      B_GC_MAY: num(r['R_LIQUIDACION SO G&C (MAY)']), B_EFECT: num(r['R_LIQUIDACION EFECTIVIDAD']), B_CASILLAS: num(r['R_LIQUIDACION CASILLAS MSL']),
+      B_PHASING: num(r['R_LIQUIDACION SO PHASING']), B_B2B: num(r['R_LIQUIDACION SO B2B FINAL']),
+      REGULARES: num(r['INCENTIVOS REGULARES']), NAVIDENO: num(r['INCENTIVO NAVIDEÑO']), TOTAL: num(r['TOTAL A LIQUIDAR']) }; });
+    return { rl: rl, mesa: mesa };
+  }
+  window.__leerMotor = leer;
+  // datos publicados en la carpeta data/ del repositorio (los escribe la macro PublicarTablero)
+  function csv(t) { return d3.csvParse(t.replace(/^\uFEFF/, '')); }
+  var fuente0 = document.getElementById('fuente-datos');
+  Promise.all([
+    fetch('data/incentivo_rl.csv', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('sin data/incentivo_rl.csv'); return r.text(); }),
+    fetch('data/incentivo_mesa.csv', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('sin data/incentivo_mesa.csv'); return r.text(); }),
+    fetch('data/meta.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
+  ]).then(function (res) {
+    var d = mapear(csv(res[0]), csv(res[1]));
+    window.__setDatos(d);
+    var m = res[2] || {};
+    if (fuente0) fuente0.textContent = 'Datos: ' + (m.periodo || 'motor de incentivos') + (m.actualizado ? ' · actualizado ' + m.actualizado : '') + ' (' + d.rl.length + ' rutas, ' + d.mesa.length + ' mesas)';
+  }).catch(function (e) {
+    window.__errorCarga = true; window.__redibujar();
+    if (fuente0) { fuente0.className = 'it-note it-err'; fuente0.textContent = 'Todavía no hay datos publicados (' + e.message + '). Corre la macro PublicarTablero en el motor, o sube el Excel con el botón.'; }
+  });
+  var inp = document.getElementById('archivo-motor');
+  var est = document.getElementById('estado-carga');
+  var fuente = document.getElementById('fuente-datos');
+  if (!inp) return;
+  inp.addEventListener('change', function () {
+    var f = inp.files && inp.files[0]; if (!f) return;
+    est.className = 'it-note'; est.textContent = 'Leyendo ' + f.name + '…';
+    var rd = new FileReader();
+    rd.onload = function () {
+      try {
+        var wb = XLSX.read(new Uint8Array(rd.result), { type: 'array', sheets: ['Incentivo_RL', 'Incentivo_MESA'] });
+        var d = leer(wb);
+        window.__setDatos(d);
+        fuente.textContent = 'Datos: ' + f.name + ' (' + d.rl.length + ' rutas, ' + d.mesa.length + ' mesas)';
+        est.textContent = 'Listo.';
+      } catch (e) { est.className = 'it-note it-err'; est.textContent = 'No se pudo leer: ' + e.message; }
+      inp.value = '';
+    };
+    rd.readAsArrayBuffer(f);
+  });
+})();
+</script>
+<script>
+window.__redibujar();
+var __t; window.addEventListener('resize', function () { clearTimeout(__t); __t = setTimeout(function () { window.dash.draw('chart_inc'); }, 150); });
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# Nunca subir el motor ni ningún Excel: tienen toda la data de venta y cuotas
+*.xlsx
+*.xlsm
+*.xlsb
+*.xls
+*.csv.bak
+~$*
+.~lock*
+desktop.ini
+Thumbs.db
