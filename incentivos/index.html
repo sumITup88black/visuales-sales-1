@@ -961,7 +961,17 @@ window.itSearch = '';
 </script>
 <script>
 window.__redibujar();
-var __t; window.addEventListener('resize', function () { clearTimeout(__t); __t = setTimeout(function () { window.dash.draw('chart_inc'); }, 150); });
+var __t, __w = new Map();
+function __redibujarGraficos() { clearTimeout(__t); __t = setTimeout(function () { window.dash.draw('chart_inc'); window.dash.draw('chart_reg'); }, 120); }
+window.addEventListener('resize', __redibujarGraficos);
+if (window.ResizeObserver) {
+  var __ro = new ResizeObserver(function (entries) {
+    var cambio = false;
+    entries.forEach(function (e) { var w = Math.round(e.contentRect.width); if (__w.get(e.target) !== w) { __w.set(e.target, w); cambio = true; } });
+    if (cambio) __redibujarGraficos();
+  });
+  document.querySelectorAll('.it-chart').forEach(function (el) { __ro.observe(el); });
+}
 </script>
 </body>
 </html>
