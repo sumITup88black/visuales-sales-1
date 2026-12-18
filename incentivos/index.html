@@ -57,6 +57,14 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); }
   .it-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: var(--cds-gap-md); margin-bottom: var(--cds-gap-lg); }
   .it-charts .it-panel { margin-bottom: 0; min-width: 0; }
   .it-chart-click { cursor: pointer; }
+  :root { --sem-verde: #3f9b5c; --sem-ambar: #f0b23e; --sem-rojo: #d9534f; }
+  .it-chart-sem { min-height: 200px; }
+  .it-sem-mini { margin-top: 10px; }
+  .it-sem-bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--color-border-line); }
+  .it-sem-bar span { display: block; height: 100%; }
+  .it-sem-txt { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+  .it-sem-txt b { font-weight: var(--cds-font-weight-medium); color: var(--color-fg); }
+  .it-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; vertical-align: 0; }
   .it-btn-primary { background-color: var(--serie-1); color: #fff; border-color: var(--serie-1); }
   .it-btn-primary:disabled { opacity: .6; cursor: wait; }
   .it-btn:focus-visible, .it-tab:focus-visible, .it-th-btn:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
@@ -159,6 +167,12 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); }
   </div>
 
   <div class="it-cards">
+    <div class="it-card it-card-so" id="card-so" data-embeddable>
+      <h3>Cumplimiento sell-out</h3>
+      <div class="it-big dash-skeleton" data-draw="k_pso" data-source="kpi" data-field="PCT_SO" data-row="0">—</div>
+      <p class="it-note">Venta <span data-draw="k_cump" data-source="kpi" data-field="CUMP_SO" data-row="0">—</span> sobre cuota <span data-draw="k_cuota" data-source="kpi" data-field="CUOTA_SO" data-row="0">—</span></p>
+      <div class="it-sem-mini" data-draw="k_semaforo" data-source="semaforo" aria-label="Rutas por semáforo de sell-out"></div>
+    </div>
     <div class="it-card" id="card-total" data-embeddable>
       <h3>Total a liquidar</h3>
       <div class="it-big dash-skeleton" data-draw="k_total" data-source="kpi" data-field="TOTAL" data-row="0">—</div>
@@ -168,11 +182,6 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); }
       <h3>Rutas con bono</h3>
       <div class="it-big dash-skeleton" data-draw="k_pct_rutas" data-source="kpi" data-field="PCT_RUTAS_BONO" data-row="0">—</div>
       <p class="it-note"><span data-draw="k_rbono" data-source="kpi" data-field="RUTAS_BONO" data-row="0">—</span> de <span data-draw="k_rutas" data-source="kpi" data-field="RUTAS" data-row="0">—</span> rutas ganan al menos un incentivo</p>
-    </div>
-    <div class="it-card" id="card-so" data-embeddable>
-      <h3>Cumplimiento sell-out</h3>
-      <div class="it-big dash-skeleton" data-draw="k_pso" data-source="kpi" data-field="PCT_SO" data-row="0">—</div>
-      <p class="it-note">Venta <span data-draw="k_cump" data-source="kpi" data-field="CUMP_SO" data-row="0">—</span> sobre cuota <span data-draw="k_cuota" data-source="kpi" data-field="CUOTA_SO" data-row="0">—</span></p>
     </div>
     <div class="it-card" id="card-mesas" data-embeddable>
       <h3>Mesas con bono</h3>
@@ -194,6 +203,13 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); }
     <div class="it-legend"><span class="leg-rl">Rutas</span><span class="leg-mesa">Mesas</span></div>
     <div class="it-chart" data-draw="chart_reg" data-source="por_region"></div>
   </div>
+  </div>
+
+  <div class="it-panel" id="semaforo" data-embeddable>
+    <h2>Semáforo de cumplimiento</h2>
+    <p class="it-note">Rutas por indicador según su % de cumplimiento. Solo cuentan las rutas con cuota en ese indicador.</p>
+    <div class="it-legend"><span class="leg-verde">≥ 100%</span><span class="leg-ambar">90% – 99.9%</span><span class="leg-rojo">&lt; 90%</span></div>
+    <div class="it-chart it-chart-sem" data-draw="chart_sem" data-source="semaforo"></div>
   </div>
 
   <div class="it-tabs" role="tablist" aria-label="Detalle">
@@ -458,6 +474,37 @@ dash.calc('por_region', {
   }
 });
 
+dash.calc('semaforo', {
+  title: 'Semáforo de cumplimiento por indicador',
+  description: 'Cuántas rutas están en 100% o más (verde), entre 90% y 99.9% (ámbar) o debajo de 90% (rojo) en cada indicador. Solo cuentan las rutas que tienen cuota en ese indicador.',
+  inputs: ['rl'],
+  fn: (rl) => {
+    const p = dash.params();
+    const R = rl.filter((r) => itSel(r.REGION, p.region) && itSel(r.DISTRIBUIDOR, p.dist) && itSel(r.SUPERVISOR, p.sup) && itSel(String(r.CANAL).replace(' UNIFICADA', ''), p.canal));
+    const esLet = (r) => r.CANAL === 'LET' || r.CANAL === 'LET UNIFICADA';
+    const ind = [
+      ['Sell-out total', 'PCT_SO', (r) => (+r.CUOTA_SO || 0) > 0],
+      ['Biscuits LET', 'PCT_BISC_LET', (r) => (r.CANAL === 'LET UNIFICADA' ? +r.Q_BISC_TOT : r.CANAL === 'LET' ? +r.Q_BISC_LET : 0) > 0],
+      ['Biscuits MAY', 'PCT_BISC_MAY', (r) => (r.CANAL === 'MAY UNIFICADA' ? +r.Q_BISC_TOT : r.CANAL === 'MAY' ? +r.Q_BISC_MAY : 0) > 0],
+      ['G&C MAY', 'PCT_GC_MAY', (r) => (r.CANAL === 'MAY UNIFICADA' ? +r.Q_GC_TOT : r.CANAL === 'MAY' ? +r.Q_GC_MAY : 0) > 0],
+      ['Efectividad', 'PCT_EFECT', (r) => (+r.Q_EFECT || 0) > 0],
+      ['B2B', 'PCT_B2B', (r) => (esLet(r) ? +r.Q_B2B_LET : +r.Q_B2B_MAY) > 0],
+      ['MSL', 'PCT_MSL', (r) => (+r.Q_MSL || 0) > 0]
+    ];
+    return ind.map(([INDICADOR, f, aplica]) => {
+      const o = { INDICADOR, CAMPO: f, VERDE: 0, AMBAR: 0, ROJO: 0 };
+      R.forEach((r) => {
+        if (!aplica(r)) return;
+        const v = r[f] === null || r[f] === undefined || r[f] === '' ? 0 : +r[f];
+        if (isNaN(v)) return;
+        if (v >= 1) o.VERDE++; else if (v >= 0.9) o.AMBAR++; else o.ROJO++;
+      });
+      o.RUTAS = o.VERDE + o.AMBAR + o.ROJO;
+      return o;
+    }).filter((o) => o.RUTAS > 0);
+  }
+});
+
 // ---------- formatos
 window.itFmt = {
   soles: (v) => 'S/ ' + d3.format(',.0f')(+v || 0),
@@ -573,6 +620,9 @@ window.itFmt = {
 // ---------- gráfico por incentivo
 document.querySelectorAll('.leg-rl').forEach((e) => e.style.setProperty('--sw', dash.colors[0]));
 document.querySelectorAll('.leg-mesa').forEach((e) => e.style.setProperty('--sw', dash.colors[1]));
+document.querySelectorAll('.leg-verde').forEach((e) => e.style.setProperty('--sw', 'var(--sem-verde)'));
+document.querySelectorAll('.leg-ambar').forEach((e) => e.style.setProperty('--sw', 'var(--sem-ambar)'));
+document.querySelectorAll('.leg-rojo').forEach((e) => e.style.setProperty('--sw', 'var(--sem-rojo)'));
 dash.draw('chart_inc', {
   mount: (el) => {
     const tip = document.createElement('div'); tip.className = 'it-tip'; tip.hidden = true;
@@ -616,6 +666,82 @@ dash.draw('chart_inc', {
         const tw = tip.offsetWidth;
         tip.style.left = Math.min(Math.max(0, px + 12), el.clientWidth - tw) + 'px';
         tip.style.top = (py + 12) + 'px';
+      })
+      .on('pointerleave', () => { tip.hidden = true; });
+  }
+});
+
+// ---------- semáforo: mini barra en la tarjeta de sell-out
+window.itSemColores = [['VERDE', 'var(--sem-verde)', '≥ 100%'], ['AMBAR', 'var(--sem-ambar)', '90% – 99.9%'], ['ROJO', 'var(--sem-rojo)', '< 90%']];
+dash.draw('k_semaforo', (el) => {
+  const d = dash.data('semaforo'); const F = window.itFmt;
+  el.replaceChildren();
+  if (d.status !== 'ok' || !d.data) { el.textContent = ''; return; }
+  const r = d.data.find((x) => x.CAMPO === 'PCT_SO'); if (!r || !r.RUTAS) return;
+  const bar = document.createElement('div'); bar.className = 'it-sem-bar';
+  const txt = document.createElement('div'); txt.className = 'it-sem-txt';
+  window.itSemColores.forEach(([k, color, lab]) => {
+    const sp = document.createElement('span'); sp.style.width = (100 * r[k] / r.RUTAS) + '%'; sp.style.background = color; bar.append(sp);
+    const t = document.createElement('span'); const dot = document.createElement('i'); dot.className = 'it-dot'; dot.style.background = color;
+    const b = document.createElement('b'); b.textContent = F.int(r[k]); t.append(dot, b, document.createTextNode(' ' + lab)); txt.append(t);
+  });
+  el.append(bar, txt);
+});
+
+// ---------- gráfico del semáforo por indicador (barras 100% apiladas)
+dash.draw('chart_sem', {
+  mount: (el) => {
+    const tip = document.createElement('div'); tip.className = 'it-tip'; tip.hidden = true;
+    const svg = d3.create('svg').attr('role', 'img').attr('aria-label', 'Barras apiladas al 100% con cuántas rutas están en verde, ámbar o rojo en cada indicador de cumplimiento');
+    el.append(svg.node(), tip);
+    return { svg, tip };
+  },
+  update: (el, made) => {
+    const d = dash.data('semaforo'); const F = window.itFmt; const C = window.itSemColores;
+    const { svg, tip } = made;
+    svg.selectAll('*').remove();
+    if (d.status !== 'ok' || !d.data) {
+      svg.attr('height', 40).append('text').attr('x', 0).attr('y', 20).text(d.status === 'error' ? 'No se pudo cargar el gráfico.' : '—');
+      return;
+    }
+    const rows = d.data;
+    if (!rows.length) { svg.attr('height', 40).append('text').attr('x', 0).attr('y', 20).text('Sin rutas con estos filtros.'); return; }
+    const W = Math.max(280, el.clientWidth);
+    const tmp = svg.append('g');
+    const lw = d3.max(rows, (r) => { const t = tmp.append('text').text(r.INDICADOR); const w = t.node().getComputedTextLength(); t.remove(); return w; }) || 80;
+    const nw = d3.max(rows, (r) => { const t = tmp.append('text').text(F.int(r.RUTAS) + ' rutas'); const w = t.node().getComputedTextLength(); t.remove(); return w; }) || 50;
+    tmp.remove();
+    const m = { l: lw + 12, r: nw + 12, t: 4, b: 4 }, bh = 24, gap = 10;
+    const H = m.t + m.b + rows.length * (bh + gap);
+    const iw = Math.max(60, W - m.l - m.r);
+    svg.attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+    const g = svg.append('g').attr('transform', `translate(${m.l},${m.t})`);
+    const row = g.selectAll('g').data(rows).join('g').attr('transform', (r, i) => `translate(0,${i * (bh + gap)})`);
+    row.append('text').attr('x', -8).attr('y', bh / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text((r) => r.INDICADOR);
+    row.append('text').attr('x', iw + 8).attr('y', bh / 2).attr('dy', '0.35em').text((r) => F.int(r.RUTAS) + ' rutas');
+    row.each(function (r) {
+      let x0 = 0; const gr = d3.select(this);
+      C.forEach(([k, color]) => {
+        const w = iw * r[k] / r.RUTAS;
+        if (w > 0) {
+          gr.append('rect').attr('x', x0).attr('width', w).attr('height', bh).style('fill', color);
+          const pct = r[k] / r.RUTAS;
+          if (w > 34) gr.append('text').attr('x', x0 + w / 2).attr('y', bh / 2).attr('dy', '0.35em').attr('text-anchor', 'middle')
+            .style('fill', k === 'AMBAR' ? '#3a2a00' : '#fff').style('font-weight', 600).text(w > 70 ? F.int(r[k]) + ' · ' + d3.format('.0%')(pct) : F.int(r[k]));
+        }
+        x0 += w;
+      });
+    });
+    row.append('rect').attr('x', -m.l).attr('width', W).attr('height', bh + gap).attr('y', -gap / 2).style('fill', 'transparent')
+      .on('pointermove', (ev, r) => {
+        tip.hidden = false; tip.replaceChildren();
+        const head = document.createElement('div'); head.className = 'it-strong'; head.textContent = r.INDICADOR + ' · ' + F.int(r.RUTAS) + ' rutas'; tip.append(head);
+        C.forEach(([k, color, lab]) => {
+          const dv = document.createElement('div'); const dot = document.createElement('i'); dot.className = 'it-dot'; dot.style.background = color;
+          dv.append(dot, document.createTextNode(lab + ': ' + F.int(r[k]) + ' (' + d3.format('.0%')(r[k] / r.RUTAS) + ')')); tip.append(dv);
+        });
+        const [px, py] = d3.pointer(ev, el); const tw = tip.offsetWidth;
+        tip.style.left = Math.min(Math.max(0, px + 12), el.clientWidth - tw) + 'px'; tip.style.top = (py + 12) + 'px';
       })
       .on('pointerleave', () => { tip.hidden = true; });
   }
@@ -802,7 +928,9 @@ window.itSearch = '';
       B_GC_MAY: num(r['R_LIQUIDACION SO G&C (MAY)']), B_EFECT: num(r['R_LIQUIDACION EFECTIVIDAD']), B_CASILLAS: num(r['R_LIQUIDACION CASILLAS MSL']),
       B_PHASING: num(r['R_LIQUIDACION SO MAY (PHASING)']), B_B2B: num(r['R_LIQUIDACION SO B2B FINAL']),
       REGULARES: num(r['INCENTIVOS REGULARES']), PROD_FOCO: num(r['INCENTIVO PROD FOCO']), NAVIDENO: num(r['INCENTIVO NAVIDEÑO']),
-      TOTAL: num(r['TOTAL A LIQUIDAR']), RL_REPETIDA: txt(r['RL REPETIDA']) }; });
+      TOTAL: num(r['TOTAL A LIQUIDAR']), RL_REPETIDA: txt(r['RL REPETIDA']),
+      Q_BISC_LET: num(r['Biscuits LET']), Q_BISC_MAY: num(r['Biscuits MAY']), Q_BISC_TOT: num(r['Biscuits Total']), Q_GC_MAY: num(r['G&C MAY']), Q_GC_TOT: num(r['G&C Total']),
+      Q_EFECT: num(r['EFECTIVIDAD']), Q_B2B_LET: num(r['B2B LET']), Q_B2B_MAY: num(r['B2B MAY']), Q_MSL: num(r['TOTAL MSL']) }; });
     var mesa = M.map(function (r) { return {
       KEY: txt(r['MESA']) + '|' + txt(r['SUPERVISOR']), REGION: txt(r['REGION']), DISTRIBUIDOR: txt(r['DISTRIBUIDOR']), SUPERVISOR: txt(r['SUPERVISOR']),
       MESA: txt(r['MESA']), CANAL: txt(r['CANAL']), SALES_GROUP: txt(r['SALES GROUP']), RUTAS: num(r['N° rutas']),
@@ -962,7 +1090,7 @@ window.itSearch = '';
 <script>
 window.__redibujar();
 var __t, __w = new Map();
-function __redibujarGraficos() { clearTimeout(__t); __t = setTimeout(function () { window.dash.draw('chart_inc'); window.dash.draw('chart_reg'); }, 120); }
+function __redibujarGraficos() { clearTimeout(__t); __t = setTimeout(function () { window.dash.draw('chart_inc'); window.dash.draw('chart_reg'); window.dash.draw('chart_sem'); }, 120); }
 window.addEventListener('resize', __redibujarGraficos);
 if (window.ResizeObserver) {
   var __ro = new ResizeObserver(function (entries) {
