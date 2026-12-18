@@ -41,6 +41,8 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); }
   .it-filters { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: end; margin-bottom: var(--cds-gap-lg); }
   .it-filters label { display: flex; flex-direction: column; gap: 4px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); min-width: 150px; flex: 1 1 150px; max-width: 240px; }
   .it-btn { font: inherit; font-size: var(--cds-font-size-caption); border: 1px solid var(--color-border-line); background-color: var(--color-panel); color: var(--color-fg); border-radius: var(--cds-radius); padding: 6px 12px; cursor: pointer; }
+  .it-btn-primary { background-color: var(--serie-1); color: #fff; border-color: var(--serie-1); }
+  .it-btn-primary:disabled { opacity: .6; cursor: wait; }
   .it-btn:focus-visible, .it-tab:focus-visible, .it-th-btn:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
   .it-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--cds-gap-md); margin-bottom: var(--cds-gap-lg); }
   .it-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
@@ -104,6 +106,8 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); }
     <label>Supervisor<select class="dash-select" data-draw="f_sup" aria-label="Supervisor" data-source="rl"></select></label>
     <label>Canal<select class="dash-select" data-draw="f_canal" aria-label="Canal" data-source="rl"></select></label>
     <button type="button" class="it-btn" id="limpiar">Limpiar filtros</button>
+    <button type="button" class="it-btn it-btn-primary" id="descargar-excel">Descargar Excel</button>
+    <span class="it-note" id="estado-descarga" role="status"></span>
   </div>
 
   <div class="it-cards">
@@ -648,7 +652,7 @@ window.itSearch = '';
   ]).then(function (res) {
     var d = mapear(csv(res[0]), csv(res[1]));
     window.__setDatos(d);
-    var m = res[2] || {};
+    var m = res[2] || {}; window.__meta = m;
     if (fuente0) fuente0.textContent = 'Datos: ' + (m.periodo || 'motor de incentivos') + (m.actualizado ? ' · actualizado ' + m.actualizado : '') + ' (' + d.rl.length + ' rutas, ' + d.mesa.length + ' mesas)';
   }).catch(function (e) {
     window.__errorCarga = true; window.__redibujar();
@@ -673,6 +677,109 @@ window.itSearch = '';
       inp.value = '';
     };
     rd.readAsArrayBuffer(f);
+  });
+})();
+</script>
+
+<script>
+// ---------- descarga en Excel de lo que se está viendo (respeta los filtros)
+(function () {
+  var COLS_RL = [
+    ['REGION','Región','t'],['DISTRIBUIDOR','Distribuidor','t'],['SUPERVISOR','Supervisor','t'],['MESA','Mesa','t'],['CANAL','Canal','t'],
+    ['RUTA','Ruta lógica','t'],['VENDEDOR','Código vendedor','t'],['TIPO','Tipo','t'],['SALES_GROUP','Sales group','t'],
+    ['CUOTA_SO','Cuota SO S/','n'],['CUMP_SO','Venta SO S/','n'],['PCT_SO','% SO total','p'],['PCT_BISC_LET','% Bisc LET','p'],
+    ['PCT_BISC_MAY','% Bisc MAY','p'],['PCT_GC_MAY','% G&C MAY','p'],['PCT_EFECT','% Efectividad','p'],['PCT_B2B','% B2B','p'],
+    ['CASILLAS','Casillas MSL','i'],['PCT_MSL','% MSL','p'],['B_SO','Bono SO total','m'],['B_BISC_LET','Bono Bisc LET','m'],
+    ['B_BISC_MAY','Bono Bisc MAY','m'],['B_GC_MAY','Bono G&C MAY','m'],['B_EFECT','Bono efectividad','m'],['B_CASILLAS','Bono casillas MSL','m'],
+    ['B_PHASING','Bono phasing','m'],['B_B2B','Bono B2B','m'],['REGULARES','Incentivos regulares','m'],['PROD_FOCO','Prod foco','m'],
+    ['NAVIDENO','Navideño','m'],['TOTAL','Total a liquidar','m'],['RL_REPETIDA','Ruta repetida','t']];
+  var COLS_ME = [
+    ['REGION','Región','t'],['DISTRIBUIDOR','Distribuidor','t'],['SUPERVISOR','Supervisor','t'],['MESA','Mesa','t'],['CANAL','Canal','t'],
+    ['SALES_GROUP','Sales group','t'],['RUTAS','Rutas','i'],['CUOTA_SO','Cuota SO S/','n'],['CUMP_SO','Venta SO S/','n'],['PCT_SO','% SO total','p'],
+    ['PCT_BISC_LET','% Bisc LET','p'],['PCT_BISC_MAY','% Bisc MAY','p'],['PCT_GC_MAY','% G&C MAY','p'],['PCT_EFECT','% Efectividad','p'],
+    ['PCT_B2B','% B2B','p'],['CASILLAS','Casillas MSL','i'],['PCT_MSL','% MSL','p'],['B_SO','Bono SO total','m'],['B_BISC_LET','Bono Bisc LET','m'],
+    ['B_BISC_MAY','Bono Bisc MAY','m'],['B_GC_MAY','Bono G&C MAY','m'],['B_EFECT','Bono efectividad','m'],['B_CASILLAS','Bono casillas MSL','m'],
+    ['B_PHASING','Bono phasing','m'],['B_B2B','Bono B2B','m'],['REGULARES','Incentivos regulares','m'],['NAVIDENO','Navideño','m'],['TOTAL','Total a liquidar','m']];
+  var COLS_SUP = [['SUPERVISOR','Supervisor','t'],['RUTAS','Rutas','i'],['RUTAS_BONO','Rutas con bono','i'],['CUOTA_SO','Cuota SO S/','n'],
+    ['CUMP_SO','Venta SO S/','n'],['PCT_SO','% SO total','p'],['BONO_RL','Bono rutas S/','m'],['BONO_MESA','Bono mesas S/','m'],['TOTAL','Total S/','m']];
+  var FMT = { n: '#,##0', m: '#,##0.0', p: '0.0%', i: '0' };
+  var FONT = { name: 'Calibri', size: 8 };
+
+  function hoja(wb, nombre, cols, rows) {
+    var ws = wb.addWorksheet(nombre, { views: [{ state: 'frozen', ySplit: 1 }] });
+    ws.columns = cols.map(function (c) { return { header: c[1], key: c[0], width: c[2] === 't' ? Math.max(10, c[1].length + 2) : 12 }; });
+    rows.forEach(function (r) {
+      var o = {};
+      cols.forEach(function (c) { var v = r[c[0]]; o[c[0]] = c[2] === 't' ? (v == null ? '' : String(v)) : (v === null || v === undefined || v === '' || isNaN(+v) ? null : +v); });
+      ws.addRow(o);
+    });
+    ws.eachRow(function (row, i) {
+      row.eachCell({ includeEmpty: true }, function (cell, j) {
+        cell.font = i === 1 ? { name: 'Calibri', size: 8, bold: true, color: { argb: 'FFFFFFFF' } } : FONT;
+        if (i === 1) { cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF4F2170' } }; cell.alignment = { vertical: 'middle', wrapText: true }; }
+        else if (cols[j - 1] && FMT[cols[j - 1][2]]) cell.numFmt = FMT[cols[j - 1][2]];
+      });
+    });
+    ws.getRow(1).height = 24;
+    ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: cols.length } };
+    // ancho de columnas de texto según el contenido
+    cols.forEach(function (c, j) {
+      if (c[2] !== 't') return;
+      var w = c[1].length;
+      rows.forEach(function (r) { var v = r[c[0]]; if (v) w = Math.max(w, String(v).length); });
+      ws.getColumn(j + 1).width = Math.min(40, w + 2);
+    });
+    return ws;
+  }
+
+  function construir(ExcelJS) {
+    var p = dash.params(), m = window.__meta || {};
+    var rl = dash.data('rl_f').data || [], me = dash.data('mesa_f').data || [], sup = dash.data('por_sup').data || [];
+    var wb = new ExcelJS.Workbook();
+    wb.creator = 'Tablero de incentivos PE TT';
+    var info = wb.addWorksheet('Info');
+    var filas = [['Tablero de incentivos · Perú TT', ''], ['Periodo', m.periodo || ''], ['Datos actualizados', m.actualizado || ''],
+      ['Descargado', new Date().toLocaleString('es-PE')], ['', ''], ['Filtros aplicados', ''],
+      ['Región', p.region || 'Todas'], ['Distribuidor', p.dist || 'Todos'], ['Supervisor', p.sup || 'Todos'], ['Canal', p.canal || 'Todos'],
+      ['', ''], ['Rutas', rl.length], ['Mesas', me.length]];
+    filas.forEach(function (f, i) { info.getCell(i + 1, 1).value = f[0]; info.getCell(i + 1, 2).value = f[1]; });
+    info.getColumn(1).width = 22; info.getColumn(2).width = 40;
+    info.eachRow(function (row, i) { row.eachCell({ includeEmpty: true }, function (cell, j) { cell.font = { name: 'Calibri', size: 8, bold: i === 1 || i === 6 || j === 1 }; }); });
+    hoja(wb, 'Rutas', COLS_RL, rl);
+    hoja(wb, 'Mesas', COLS_ME, me);
+    hoja(wb, 'Supervisores', COLS_SUP, sup);
+    return wb;
+  }
+  window.__construirExcel = construir;
+
+  function nombreArchivo() {
+    var m = window.__meta || {}, p = dash.params();
+    var per = (m.periodo || 'incentivos').split(' ')[0];
+    var filtro = [p.region, p.dist, p.sup, p.canal].filter(Boolean).join('_');
+    var base = 'Incentivos_PE_TT_' + per + (filtro ? '_' + filtro : '') + '_' + new Date().toISOString().slice(0, 10);
+    return base.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9_.-]+/g, '_') + '.xlsx';
+  }
+  function cargarLib() {
+    if (window.ExcelJS) return Promise.resolve(window.ExcelJS);
+    return new Promise(function (ok, ko) {
+      var s = document.createElement('script'); s.src = 'lib/exceljs.min.js';
+      s.onload = function () { ok(window.ExcelJS); }; s.onerror = function () { ko(new Error('no se pudo cargar el generador de Excel')); };
+      document.head.appendChild(s);
+    });
+  }
+  document.querySelectorAll('#descargar-excel').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var est = document.getElementById('estado-descarga');
+      if (dash.data('rl_f').status !== 'ok') { if (est) est.textContent = 'Espera a que carguen los datos.'; return; }
+      btn.disabled = true; if (est) { est.className = 'it-note'; est.textContent = 'Preparando Excel…'; }
+      cargarLib().then(function (ExcelJS) { return construir(ExcelJS).xlsx.writeBuffer(); }).then(function (buf) {
+        var url = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+        var a = document.createElement('a'); a.href = url; a.download = nombreArchivo(); document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+        if (est) est.textContent = '';
+      }).catch(function (e) { if (est) { est.className = 'it-note it-err'; est.textContent = 'No se pudo generar el Excel: ' + e.message; } })
+        .then(function () { btn.disabled = false; });
+    });
   });
 })();
 </script>
