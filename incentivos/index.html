@@ -57,7 +57,24 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); }
   .it-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: var(--cds-gap-md); margin-bottom: var(--cds-gap-lg); }
   .it-charts .it-panel { margin-bottom: 0; min-width: 0; }
   .it-chart-click { cursor: pointer; }
-  :root { --sem-verde: #3f9b5c; --sem-ambar: #f0b23e; --sem-rojo: #d9534f; }
+  :root { --sem-verde: #3f9b5c; --sem-ambar: #f0b23e; --sem-rojo: #d9534f;
+    --tipo-reg: #5C6F91; --tipo-foco: #1F8A84; --tipo-nav: #B23A73; }
+  @media (prefers-color-scheme: dark) { :root { --tipo-reg: #8FA0C2; --tipo-foco: #4DB8B0; --tipo-nav: #E07AAB; } }
+  .it-adic-foco { background: color-mix(in srgb, var(--tipo-foco) 11%, transparent); }
+  .it-adic-nav { background: color-mix(in srgb, var(--tipo-nav) 11%, transparent); }
+  .it-table th.it-adic-foco { background: color-mix(in srgb, var(--tipo-foco) 16%, var(--color-panel)); color: var(--tipo-foco); box-shadow: inset 0 3px 0 var(--tipo-foco); }
+  .it-table th.it-adic-nav { background: color-mix(in srgb, var(--tipo-nav) 16%, var(--color-panel)); color: var(--tipo-nav); box-shadow: inset 0 3px 0 var(--tipo-nav); }
+  .it-table th.it-reg { box-shadow: inset 0 3px 0 var(--tipo-reg); }
+  .it-table td.it-col-off { opacity: .35; }
+  .it-tipo-mini { margin-top: 10px; }
+  .it-tipo-mini .it-sem-txt { flex-direction: column; gap: 2px; }
+  .it-tipo-mini .it-sem-txt span { display: flex; align-items: center; gap: 0; }
+  .it-tipo-mini .it-sem-txt b { margin-left: auto; padding-left: 8px; }
+  .it-tag-adic { font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: var(--color-fg-muted); margin-left: auto; padding-left: 8px; }
+  .it-ms-quick { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+  .it-ms-quick button { font: inherit; font-size: 11px; border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); border-radius: 999px; padding: 2px 10px; cursor: pointer; }
+  .it-ms-tipo .it-ms-btn.it-ms-on { border-color: var(--tipo-foco); box-shadow: inset 0 0 0 1px var(--tipo-foco); }
+  .it-panel-head { display: flex; justify-content: space-between; align-items: start; gap: var(--cds-gap-sm); flex-wrap: wrap; }
   .it-chart-sem { min-height: 200px; }
   .it-sem-mini { margin-top: 10px; }
   .it-sem-bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--color-border-line); }
@@ -116,7 +133,7 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); }
   <header id="encabezado">
     <h1 class="it-title">Tablero de incentivos · Perú TT</h1>
     <p class="it-sub">Periodo <span data-draw="periodo" data-source="kpi" data-field="PERIODO" data-row="0" class="dash-skeleton">—</span> · Sales Op · rutas lógicas y mesas</p>
-    <p class="it-take" data-read lang="es">Se liquidan <b data-draw="t_total" data-source="kpi" data-field="TOTAL" data-row="0">—</b> en incentivos: <b data-draw="t_rl" data-source="kpi" data-field="TOTAL_RL" data-row="0">—</b> por rutas y <b data-draw="t_mesa" data-source="kpi" data-field="TOTAL_MESA" data-row="0">—</b> por mesas. <b data-draw="t_rbono" data-source="kpi" data-field="RUTAS_BONO" data-row="0">—</b> de <b data-draw="t_rutas" data-source="kpi" data-field="RUTAS" data-row="0">—</b> rutas ganan algún bono, y el sell-out va al <b data-draw="t_pso" data-source="kpi" data-field="PCT_SO" data-row="0">—</b> de la cuota.</p>
+    <p class="it-take" data-read lang="es">Se liquidan <b data-draw="t_total" data-source="kpi" data-field="TOTAL" data-row="0">—</b> en incentivos<span data-draw="t_tipo" data-source="kpi"></span>: <b data-draw="t_rl" data-source="kpi" data-field="TOTAL_RL" data-row="0">—</b> por rutas y <b data-draw="t_mesa" data-source="kpi" data-field="TOTAL_MESA" data-row="0">—</b> por mesas. <b data-draw="t_rbono" data-source="kpi" data-field="RUTAS_BONO" data-row="0">—</b> de <b data-draw="t_rutas" data-source="kpi" data-field="RUTAS" data-row="0">—</b> rutas ganan algún bono, y el sell-out va al <b data-draw="t_pso" data-source="kpi" data-field="PCT_SO" data-row="0">—</b> de la cuota.</p>
   </header>
 
   
@@ -161,6 +178,15 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); }
         <div class="it-ms-list" data-draw="f_canal" data-source="rl"></div>
       </div>
     </div>
+    <div class="it-ms it-ms-tipo" data-param="tipo" data-all="Todos los incentivos">
+      <span class="it-ms-lbl" id="lbl-tipo">Tipo de incentivo</span>
+      <button type="button" class="it-ms-btn" aria-haspopup="true" aria-expanded="false" aria-labelledby="lbl-tipo"><span class="it-ms-txt">Todos los incentivos</span></button>
+      <div class="it-ms-pop" hidden>
+        <div class="it-ms-quick"><button type="button" data-tipo="reg">Solo regulares</button><button type="button" data-tipo="adic">Solo adicionales</button></div>
+        <div class="it-ms-actions"><button type="button" class="it-ms-clear">Quitar filtro</button><button type="button" class="it-ms-close">Listo</button></div>
+        <div class="it-ms-list" data-draw="f_tipo" data-source="kpi"></div>
+      </div>
+    </div>
     <button type="button" class="it-btn" id="limpiar">Limpiar filtros</button>
     <button type="button" class="it-btn it-btn-primary" id="descargar-excel">Descargar Excel</button>
     <span class="it-note" id="estado-descarga" role="status"></span>
@@ -176,7 +202,8 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); }
     <div class="it-card" id="card-total" data-embeddable>
       <h3>Total a liquidar</h3>
       <div class="it-big dash-skeleton" data-draw="k_total" data-source="kpi" data-field="TOTAL" data-row="0">—</div>
-      <p class="it-note">Rutas + mesas, incluye prod foco y navideño</p>
+      <p class="it-note" data-draw="k_tipo_nota" data-source="kpi">Rutas + mesas, regulares y adicionales</p>
+      <div class="it-tipo-mini" data-draw="k_tipos" data-source="kpi" aria-label="Total a liquidar por tipo de incentivo"></div>
     </div>
     <div class="it-card" id="card-rutas" data-embeddable>
       <h3>Rutas con bono</h3>
@@ -193,7 +220,7 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); }
   <div class="it-charts">
   <div class="it-panel" id="por-incentivo" data-embeddable>
     <h2>Dónde se va el incentivo</h2>
-    <p class="it-note">Soles a liquidar por tipo de incentivo, separado en rutas y mesas.</p>
+    <p class="it-note">Soles a liquidar por incentivo, separado en rutas y mesas. Los adicionales del mes van aparte, con su color.</p>
     <div class="it-legend"><span class="leg-rl">Rutas</span><span class="leg-mesa">Mesas</span></div>
     <div class="it-chart" data-draw="chart_inc" data-source="por_incentivo"></div>
   </div>
@@ -205,11 +232,27 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); }
   </div>
   </div>
 
+  <div class="it-charts">
+  <div class="it-panel" id="regulares-adicionales" data-embeddable>
+    <div class="it-panel-head">
+      <h2>Regulares vs adicionales</h2>
+      <select class="dash-select" id="seg-tipo" aria-label="Ver por">
+        <option value="REGION">Por región</option>
+        <option value="CANAL">Por canal</option>
+        <option value="DISTRIBUIDOR">Por distribuidor</option>
+        <option value="SUPERVISOR">Por supervisor</option>
+      </select>
+    </div>
+    <p class="it-note">Soles a liquidar (rutas + mesas) partidos en incentivos regulares y los adicionales del mes. Clic en una barra para filtrar.</p>
+    <div class="it-legend"><span class="leg-reg">Regulares</span><span class="leg-foco">Producto foco</span><span class="leg-nav">Navideño</span></div>
+    <div class="it-chart" data-draw="chart_tipo" data-source="por_tipo"></div>
+  </div>
   <div class="it-panel" id="semaforo" data-embeddable>
     <h2>Semáforo de cumplimiento</h2>
     <p class="it-note">Rutas por indicador según su % de cumplimiento. Solo cuentan las rutas con cuota en ese indicador.</p>
     <div class="it-legend"><span class="leg-verde">≥ 100%</span><span class="leg-ambar">90% – 99.9%</span><span class="leg-rojo">&lt; 90%</span></div>
     <div class="it-chart it-chart-sem" data-draw="chart_sem" data-source="semaforo"></div>
+  </div>
   </div>
 
   <div class="it-tabs" role="tablist" aria-label="Detalle">
@@ -243,7 +286,7 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); }
           <th class="num" data-field="PCT_EFECT"><button type="button" class="it-th-btn" data-sort="PCT_EFECT">% Efectividad</button></th>
           <th class="num" data-field="CASILLAS"><button type="button" class="it-th-btn" data-sort="CASILLAS">Casillas MSL</button></th>
           <th class="num" data-field="PCT_B2B"><button type="button" class="it-th-btn" data-sort="PCT_B2B">% B2B</button></th>
-          <th class="num" data-field="TOTAL"><button type="button" class="it-th-btn" data-sort="TOTAL">Total S/</button></th>
+          <th class="num" data-field="MONTO"><button type="button" class="it-th-btn it-th-total" data-sort="MONTO">Total S/</button></th>
         </tr></thead>
         <tbody data-draw="tb_rutas_cump"></tbody>
       </table>
@@ -263,9 +306,10 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); }
           <th class="num" data-field="B_CASILLAS"><button type="button" class="it-th-btn" data-sort="B_CASILLAS">Casillas</button></th>
           <th class="num" data-field="B_PHASING"><button type="button" class="it-th-btn" data-sort="B_PHASING">Phasing</button></th>
           <th class="num" data-field="B_B2B"><button type="button" class="it-th-btn" data-sort="B_B2B">B2B</button></th>
-          <th class="num" data-field="PROD_FOCO"><button type="button" class="it-th-btn" data-sort="PROD_FOCO">Prod foco</button></th>
-          <th class="num" data-field="NAVIDENO"><button type="button" class="it-th-btn" data-sort="NAVIDENO">Navideño</button></th>
-          <th class="num" data-field="TOTAL"><button type="button" class="it-th-btn" data-sort="TOTAL">Total S/</button></th>
+          <th class="num it-reg" data-field="REGULARES"><button type="button" class="it-th-btn" data-sort="REGULARES">Regulares</button></th>
+          <th class="num it-adic-foco" data-field="PROD_FOCO"><button type="button" class="it-th-btn" data-sort="PROD_FOCO">Producto foco</button></th>
+          <th class="num it-adic-nav" data-field="NAVIDENO"><button type="button" class="it-th-btn" data-sort="NAVIDENO">Navideño</button></th>
+          <th class="num" data-field="MONTO"><button type="button" class="it-th-btn it-th-total" data-sort="MONTO">Total S/</button></th>
         </tr></thead>
         <tbody data-draw="tb_rutas_bonos"></tbody>
       </table>
@@ -288,9 +332,9 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); }
           <th class="num" data-field="PCT_EFECT"><button type="button" class="it-th-btn" data-sort-m="PCT_EFECT">% Efectividad</button></th>
           <th class="num" data-field="CASILLAS"><button type="button" class="it-th-btn" data-sort-m="CASILLAS">Casillas MSL</button></th>
           <th class="num" data-field="PCT_B2B"><button type="button" class="it-th-btn" data-sort-m="PCT_B2B">% B2B</button></th>
-          <th class="num" data-field="REGULARES"><button type="button" class="it-th-btn" data-sort-m="REGULARES">Regulares S/</button></th>
-          <th class="num" data-field="NAVIDENO"><button type="button" class="it-th-btn" data-sort-m="NAVIDENO">Navideño S/</button></th>
-          <th class="num" data-field="TOTAL"><button type="button" class="it-th-btn" data-sort-m="TOTAL">Total S/</button></th>
+          <th class="num it-reg" data-field="REGULARES"><button type="button" class="it-th-btn" data-sort-m="REGULARES">Regulares S/</button></th>
+          <th class="num it-adic-nav" data-field="NAVIDENO"><button type="button" class="it-th-btn" data-sort-m="NAVIDENO">Navideño S/</button></th>
+          <th class="num" data-field="MONTO"><button type="button" class="it-th-btn it-th-total" data-sort-m="MONTO">Total S/</button></th>
         </tr></thead>
         <tbody data-draw="tb_mesas"></tbody>
       </table>
@@ -309,7 +353,10 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); }
           <th class="num" data-field="PCT_SO">% SO total</th>
           <th class="num" data-field="BONO_RL">Bono rutas S/</th>
           <th class="num" data-field="BONO_MESA">Bono mesas S/</th>
-          <th class="num" data-field="TOTAL">Total S/</th>
+          <th class="num it-reg" data-field="REGULARES">Regulares S/</th>
+          <th class="num it-adic-foco" data-field="PROD_FOCO">Producto foco S/</th>
+          <th class="num it-adic-nav" data-field="NAVIDENO">Navideño S/</th>
+          <th class="num" data-field="TOTAL"><span class="it-th-total">Total S/</span></th>
         </tr></thead>
         <tbody data-draw="tb_sup"></tbody>
       </table>
@@ -324,6 +371,7 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); }
       <li>Casillas MSL: SKUs foco de la ruta que llegan al 100 % de su cuota de impactos; de 5 a 7 casillas pagan S/ 15 c/u y de 8 a 12 (8 a 10 en mesa), S/ 20 c/u.</li>
       <li>Phasing (MAY): S/ 350 especializado o S/ 240 mixto si la ruta llega a 90 % del SO total y cumplió el corte de phasing.</li>
       <li>⚑ Ruta repetida: el mismo código de ruta lógica está en dos vendedores (viajeros de DIGOSAC). Su venta, efectividad e impactos MSL se cuentan completos en las dos filas; revísalas antes de pagar.</li>
+      <li>Incentivos adicionales del mes: producto foco (solo rutas) y navideño (rutas y mesas). Con el filtro "Tipo de incentivo" los totales, gráficos y la columna Total de las tablas suman solo los tipos elegidos; el cumplimiento no cambia.</li>
       <li>Fuente: Motor de incentivos PE TT (Excel), publicado con la macro PublicarTablero.</li>
     </ul>
   </details>
@@ -340,7 +388,7 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); }
 <script>
 (function () {
   var D = { rl: null, mesa: null };
-  var defaults = { region: [], dist: [], sup: [], canal: [] };
+  var defaults = { region: [], dist: [], sup: [], canal: [], tipo: [] };
   var params = Object.assign({}, defaults);
   var calcs = {}, draws = {}, made = new Map();
   function runDraw(name) {
@@ -379,6 +427,13 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); }
 // ---------- cálculos con los filtros de la página
 // itSel: true si no hay nada elegido en ese filtro, o si el valor está entre los elegidos
 window.itSel = function (v, sel) { return !sel || !sel.length || sel.indexOf(v) >= 0; };
+// tipos de incentivo: regulares y los adicionales del mes (producto foco y navideño)
+window.itTipos = [['Regulares', 'REGULARES', 'var(--tipo-reg)', false], ['Producto foco', 'PROD_FOCO', 'var(--tipo-foco)', true], ['Navideño', 'NAVIDENO', 'var(--tipo-nav)', true]];
+// soles de una fila contando solo los tipos elegidos en el filtro "Tipo de incentivo"
+window.itMonto = function (r, sel) {
+  sel = sel || dash.params().tipo || [];
+  return window.itTipos.reduce(function (a, t) { return a + (itSel(t[0], sel) ? (+r[t[1]] || 0) : 0); }, 0);
+};
 dash.calc('rl_f', {
   title: 'Rutas filtradas',
   description: 'Filas de Incentivo_RL que cumplen los filtros de región, distribuidor, supervisor y canal.',
@@ -386,7 +441,8 @@ dash.calc('rl_f', {
   fn: (rl) => {
     const p = dash.params();
     return rl.filter((r) => itSel(r.REGION, p.region) && itSel(r.DISTRIBUIDOR, p.dist) &&
-      itSel(r.SUPERVISOR, p.sup) && itSel(String(r.CANAL).replace(' UNIFICADA', ''), p.canal));
+      itSel(r.SUPERVISOR, p.sup) && itSel(String(r.CANAL).replace(' UNIFICADA', ''), p.canal))
+      .map((r) => Object.assign({}, r, { MONTO: itMonto(r, p.tipo) }));
   }
 });
 dash.calc('mesa_f', {
@@ -396,7 +452,8 @@ dash.calc('mesa_f', {
   fn: (mesa) => {
     const p = dash.params();
     return mesa.filter((r) => itSel(r.REGION, p.region) && itSel(r.DISTRIBUIDOR, p.dist) &&
-      itSel(r.SUPERVISOR, p.sup) && itSel(r.CANAL, p.canal));
+      itSel(r.SUPERVISOR, p.sup) && itSel(r.CANAL, p.canal))
+      .map((r) => Object.assign({}, r, { MONTO: itMonto(r, p.tipo) }));
   }
 });
 dash.calc('kpi', {
@@ -409,13 +466,18 @@ dash.calc('kpi', {
     const R = rl.filter((r) => okR(r) && itSel(String(r.CANAL).replace(' UNIFICADA', ''), p.canal));
     const M = mesa.filter((r) => okR(r) && itSel(r.CANAL, p.canal));
     const s = (rows, f) => rows.reduce((a, r) => a + (+r[f] || 0), 0);
-    const totalRL = s(R, 'TOTAL'), totalM = s(M, 'TOTAL'), cuota = s(R, 'CUOTA_SO'), cump = s(R, 'CUMP_SO');
-    const conBono = R.filter((r) => (+r.TOTAL || 0) > 0).length;
+    const mo = (r) => itMonto(r, p.tipo);
+    const sm = (rows) => rows.reduce((a, r) => a + mo(r), 0);
+    const totalRL = sm(R), totalM = sm(M), cuota = s(R, 'CUOTA_SO'), cump = s(R, 'CUMP_SO');
+    const conBono = R.filter((r) => mo(r) > 0).length;
+    const porTipo = {};
+    window.itTipos.forEach(([n, f]) => { porTipo[f] = itSel(n, p.tipo) ? s(R, f) + s(M, f) : 0; });
     return [{
       PERIODO: rl.length ? rl[0].PERIODO : '',
       TOTAL: totalRL + totalM, TOTAL_RL: totalRL, TOTAL_MESA: totalM,
+      REGULARES: porTipo.REGULARES, PROD_FOCO: porTipo.PROD_FOCO, NAVIDENO: porTipo.NAVIDENO,
       RUTAS: R.length, RUTAS_BONO: conBono, PCT_RUTAS_BONO: R.length ? conBono / R.length : 0,
-      MESAS: M.length, MESAS_BONO: M.filter((r) => (+r.TOTAL || 0) > 0).length,
+      MESAS: M.length, MESAS_BONO: M.filter((r) => mo(r) > 0).length,
       CUOTA_SO: cuota, CUMP_SO: cump, PCT_SO: cuota ? cump / cuota : 0
     }];
   }
@@ -430,12 +492,14 @@ dash.calc('por_incentivo', {
     const R = rl.filter((r) => okR(r) && itSel(String(r.CANAL).replace(' UNIFICADA', ''), p.canal));
     const M = mesa.filter((r) => okR(r) && itSel(r.CANAL, p.canal));
     const s = (rows, f) => rows.reduce((a, r) => a + (+r[f] || 0), 0);
-    const tipos = [['Sell-out total', 'B_SO'], ['Efectividad', 'B_EFECT'], ['Biscuits LET', 'B_BISC_LET'], ['Casillas MSL', 'B_CASILLAS'],
-      ['Biscuits MAY', 'B_BISC_MAY'], ['G&C MAY', 'B_GC_MAY'], ['Phasing MAY', 'B_PHASING'], ['B2B', 'B_B2B'], ['Prod foco', 'PROD_FOCO'], ['Navideño', 'NAVIDENO']];
-    return tipos.map(([INCENTIVO, f]) => {
+    const reg = itSel('Regulares', p.tipo);
+    const tipos = [['Sell-out total', 'B_SO', 'Regulares'], ['Efectividad', 'B_EFECT', 'Regulares'], ['Biscuits LET', 'B_BISC_LET', 'Regulares'], ['Casillas MSL', 'B_CASILLAS', 'Regulares'],
+      ['Biscuits MAY', 'B_BISC_MAY', 'Regulares'], ['G&C MAY', 'B_GC_MAY', 'Regulares'], ['Phasing MAY', 'B_PHASING', 'Regulares'], ['B2B', 'B_B2B', 'Regulares'],
+      ['Producto foco', 'PROD_FOCO', 'Producto foco'], ['Navideño', 'NAVIDENO', 'Navideño']];
+    return tipos.filter(([, , t]) => itSel(t, p.tipo)).map(([INCENTIVO, f, t]) => {
       const RL = s(R, f), MESA = f === 'PROD_FOCO' ? 0 : s(M, f);
-      return { INCENTIVO, RL, MESA, TOTAL: RL + MESA };
-    }).sort((a, b) => b.TOTAL - a.TOTAL);
+      return { INCENTIVO, CAMPO: f, GRUPO: t === 'Regulares' ? 'Regulares' : 'Adicionales', RL, MESA, TOTAL: RL + MESA };
+    }).sort((a, b) => (a.GRUPO === b.GRUPO ? b.TOTAL - a.TOTAL : a.GRUPO === 'Regulares' ? -1 : 1));
   }
 });
 dash.calc('por_sup', {
@@ -448,9 +512,10 @@ dash.calc('por_sup', {
     const R = rl.filter((r) => okR(r) && itSel(String(r.CANAL).replace(' UNIFICADA', ''), p.canal));
     const M = mesa.filter((r) => okR(r) && itSel(r.CANAL, p.canal));
     const by = new Map();
-    const get = (k) => { if (!by.has(k)) by.set(k, { SUPERVISOR: k, RUTAS: 0, RUTAS_BONO: 0, CUOTA_SO: 0, CUMP_SO: 0, BONO_RL: 0, BONO_MESA: 0 }); return by.get(k); };
-    R.forEach((r) => { const o = get(r.SUPERVISOR); o.RUTAS++; if ((+r.TOTAL || 0) > 0) o.RUTAS_BONO++; o.CUOTA_SO += +r.CUOTA_SO || 0; o.CUMP_SO += +r.CUMP_SO || 0; o.BONO_RL += +r.TOTAL || 0; });
-    M.forEach((r) => { get(r.SUPERVISOR).BONO_MESA += +r.TOTAL || 0; });
+    const get = (k) => { if (!by.has(k)) by.set(k, { SUPERVISOR: k, RUTAS: 0, RUTAS_BONO: 0, CUOTA_SO: 0, CUMP_SO: 0, BONO_RL: 0, BONO_MESA: 0, REGULARES: 0, PROD_FOCO: 0, NAVIDENO: 0 }); return by.get(k); };
+    const tipos = (o, r) => window.itTipos.forEach(([n, f]) => { if (itSel(n, p.tipo)) o[f] += +r[f] || 0; });
+    R.forEach((r) => { const o = get(r.SUPERVISOR); const v = itMonto(r, p.tipo); o.RUTAS++; if (v > 0) o.RUTAS_BONO++; o.CUOTA_SO += +r.CUOTA_SO || 0; o.CUMP_SO += +r.CUMP_SO || 0; o.BONO_RL += v; tipos(o, r); });
+    M.forEach((r) => { const o = get(r.SUPERVISOR); o.BONO_MESA += itMonto(r, p.tipo); tipos(o, r); });
     return [...by.values()].map((o) => ({ ...o, PCT_SO: o.CUOTA_SO ? o.CUMP_SO / o.CUOTA_SO : 0, TOTAL: o.BONO_RL + o.BONO_MESA }))
       .sort((a, b) => b.TOTAL - a.TOTAL);
   }
@@ -467,10 +532,31 @@ dash.calc('por_region', {
     const M = mesa.filter((r) => okR(r) && itSel(r.CANAL, p.canal));
     const by = new Map();
     const get = (k) => { if (!by.has(k)) by.set(k, { REGION: k, RUTAS: 0, RUTAS_BONO: 0, CUOTA_SO: 0, CUMP_SO: 0, RL: 0, MESA: 0 }); return by.get(k); };
-    R.forEach((r) => { const o = get(r.REGION); o.RUTAS++; if ((+r.TOTAL || 0) > 0) o.RUTAS_BONO++; o.CUOTA_SO += +r.CUOTA_SO || 0; o.CUMP_SO += +r.CUMP_SO || 0; o.RL += +r.TOTAL || 0; });
-    M.forEach((r) => { get(r.REGION).MESA += +r.TOTAL || 0; });
+    R.forEach((r) => { const o = get(r.REGION); const v = itMonto(r, p.tipo); o.RUTAS++; if (v > 0) o.RUTAS_BONO++; o.CUOTA_SO += +r.CUOTA_SO || 0; o.CUMP_SO += +r.CUMP_SO || 0; o.RL += v; });
+    M.forEach((r) => { get(r.REGION).MESA += itMonto(r, p.tipo); });
     return [...by.values()].map((o) => ({ ...o, PCT_SO: o.CUOTA_SO ? o.CUMP_SO / o.CUOTA_SO : 0, TOTAL: o.RL + o.MESA }))
       .sort((a, b) => b.TOTAL - a.TOTAL);
+  }
+});
+
+window.itSegTipo = 'REGION';
+dash.calc('por_tipo', {
+  title: 'Regulares vs adicionales',
+  description: 'Soles a liquidar en rutas y mesas por tipo de incentivo (regulares, producto foco, navideño), agrupados por región, canal, distribuidor o supervisor, con los filtros de la página.',
+  inputs: ['rl', 'mesa'],
+  fn: (rl, mesa) => {
+    const p = dash.params(); const seg = window.itSegTipo || 'REGION';
+    const okR = (r) => itSel(r.REGION, p.region) && itSel(r.DISTRIBUIDOR, p.dist) && itSel(r.SUPERVISOR, p.sup);
+    const R = rl.filter((r) => okR(r) && itSel(String(r.CANAL).replace(' UNIFICADA', ''), p.canal));
+    const M = mesa.filter((r) => okR(r) && itSel(r.CANAL, p.canal));
+    const key = (r) => (seg === 'CANAL' ? String(r.CANAL).replace(' UNIFICADA', '') : r[seg]) || '(sin dato)';
+    const by = new Map();
+    const get = (k) => { if (!by.has(k)) by.set(k, { GRUPO: k, REGULARES: 0, PROD_FOCO: 0, NAVIDENO: 0, RUTAS: 0, RUTAS_ADIC: 0 }); return by.get(k); };
+    const add = (o, r) => window.itTipos.forEach(([n, f]) => { if (itSel(n, p.tipo)) o[f] += +r[f] || 0; });
+    R.forEach((r) => { const o = get(key(r)); o.RUTAS++; if ((+r.PROD_FOCO || 0) + (+r.NAVIDENO || 0) > 0) o.RUTAS_ADIC++; add(o, r); });
+    M.forEach((r) => add(get(key(r)), r));
+    return [...by.values()].map((o) => ({ ...o, ADICIONALES: o.PROD_FOCO + o.NAVIDENO, TOTAL: o.REGULARES + o.PROD_FOCO + o.NAVIDENO }))
+      .filter((o) => o.TOTAL > 0).sort((a, b) => b.TOTAL - a.TOTAL);
   }
 });
 
@@ -532,6 +618,30 @@ window.itFmt = {
   kp('k_total', 'TOTAL', F.soles); kp('k_pct_rutas', 'PCT_RUTAS_BONO', F.pct); kp('k_rbono', 'RUTAS_BONO', F.int); kp('k_rutas', 'RUTAS', F.int);
   kp('k_pso', 'PCT_SO', F.pct); kp('k_cump', 'CUMP_SO', F.solesK); kp('k_cuota', 'CUOTA_SO', F.solesK);
   kp('k_mbono', 'MESAS_BONO', F.int); kp('k_mesas', 'MESAS', F.int); kp('k_tmesa', 'TOTAL_MESA', F.soles);
+  const nomTipo = () => {
+    const sel = dash.params().tipo || [];
+    if (!sel.length) return '';
+    if (sel.length === 2 && sel.indexOf('Regulares') < 0) return 'adicionales';
+    return sel.join(' + ').toLowerCase();
+  };
+  dash.draw('t_tipo', (el) => { const n = nomTipo(); el.textContent = n ? (n === 'regulares' || n === 'adicionales' ? ' ' + n : ' (' + n + ')') : ''; });
+  dash.draw('k_tipo_nota', (el) => { const n = nomTipo(); el.textContent = 'Rutas + mesas · ' + (n ? 'solo ' + n : 'regulares y adicionales'); });
+  // tarjeta total: barra con regulares y adicionales
+  dash.draw('k_tipos', (el) => {
+    const k = dash.data('kpi'); el.replaceChildren();
+    if (k.status !== 'ok' || !k.data || !k.data.length) return;
+    const r = k.data[0]; const tot = r.REGULARES + r.PROD_FOCO + r.NAVIDENO; if (!tot) return;
+    const bar = document.createElement('div'); bar.className = 'it-sem-bar';
+    const txt = document.createElement('div'); txt.className = 'it-sem-txt';
+    window.itTipos.forEach(([n, f, color, adic]) => {
+      const sp = document.createElement('span'); sp.style.width = (100 * r[f] / tot) + '%'; sp.style.background = color; bar.append(sp);
+      if (!r[f]) return;
+      const t = document.createElement('span'); const dot = document.createElement('i'); dot.className = 'it-dot'; dot.style.background = color;
+      const b = document.createElement('b'); b.textContent = F.solesK(r[f]);
+      t.append(dot, document.createTextNode(n + (adic ? ' (adic.)' : '')), b); txt.append(t);
+    });
+    el.append(bar, txt);
+  });
 })();
 
 // ---------- filtros (selección múltiple)
@@ -548,6 +658,7 @@ window.itFmt = {
   };
   // cambia un filtro y limpia en los siguientes lo que ya no aplica
   window.itSetFiltro = (param, vals) => {
+    if (ORDEN.indexOf(param) < 0) { dash.setParams({ [param]: vals }); return; }
     const p = dash.params(); p[param] = vals;
     const upd = { [param]: vals };
     ORDEN.slice(ORDEN.indexOf(param) + 1).forEach((k) => {
@@ -578,6 +689,30 @@ window.itFmt = {
     btn.title = sel.join(', ');
     btn.classList.toggle('it-ms-on', sel.length > 0);
   }));
+  dash.draw('f_tipo', (list) => {
+    const box = list.closest('.it-ms'); const sel = dash.params().tipo || [];
+    list.replaceChildren(...window.itTipos.map(([n, , color, adic]) => {
+      const lab = document.createElement('label'); const cb = document.createElement('input');
+      cb.type = 'checkbox'; cb.checked = sel.indexOf(n) >= 0;
+      cb.addEventListener('change', () => {
+        const cur = (dash.params().tipo || []).slice(); const i = cur.indexOf(n);
+        if (cb.checked && i < 0) cur.push(n); if (!cb.checked && i >= 0) cur.splice(i, 1);
+        window.itSetFiltro('tipo', cur.length === window.itTipos.length ? [] : cur);
+      });
+      const dot = document.createElement('i'); dot.className = 'it-dot'; dot.style.background = color;
+      const sp = document.createElement('span'); sp.textContent = n; lab.append(cb, dot, sp);
+      if (adic) { const tg = document.createElement('span'); tg.className = 'it-tag-adic'; tg.textContent = 'adicional'; lab.append(tg); }
+      return lab;
+    }));
+    const txt = box.querySelector('.it-ms-txt'); const btn = box.querySelector('.it-ms-btn');
+    const adic = window.itTipos.filter((t) => t[3]).map((t) => t[0]);
+    txt.textContent = !sel.length ? box.dataset.all : (sel.length === adic.length && adic.every((a) => sel.indexOf(a) >= 0)) ? 'Solo adicionales' : sel.length === 1 ? sel[0] : sel.join(' + ');
+    btn.title = sel.join(', ');
+    btn.classList.toggle('it-ms-on', sel.length > 0);
+  });
+  document.querySelectorAll('.it-ms-quick [data-tipo]').forEach((b) => b.addEventListener('click', () => {
+    window.itSetFiltro('tipo', b.dataset.tipo === 'reg' ? ['Regulares'] : window.itTipos.filter((t) => t[3]).map((t) => t[0]));
+  }));
   // abrir / cerrar
   const cerrar = (box) => { const pop = box.querySelector('.it-ms-pop'); if (!pop.hidden) { pop.hidden = true; box.querySelector('.it-ms-btn').setAttribute('aria-expanded', 'false'); } };
   document.querySelectorAll('.it-ms').forEach((box) => {
@@ -585,9 +720,9 @@ window.itFmt = {
     btn.addEventListener('click', () => {
       const abrir = pop.hidden;
       document.querySelectorAll('.it-ms').forEach(cerrar);
-      if (abrir) { pop.hidden = false; btn.setAttribute('aria-expanded', 'true'); search.value = ''; dash.draw('f_' + box.dataset.param); search.focus(); }
+      if (abrir) { pop.hidden = false; btn.setAttribute('aria-expanded', 'true'); if (search) search.value = ''; dash.draw('f_' + box.dataset.param); (search || pop.querySelector('input,button')).focus(); }
     });
-    search.addEventListener('input', () => dash.draw('f_' + box.dataset.param));
+    if (search) search.addEventListener('input', () => dash.draw('f_' + box.dataset.param));
     box.querySelector('.it-ms-clear').addEventListener('click', () => window.itSetFiltro(box.dataset.param, []));
     box.querySelector('.it-ms-close').addEventListener('click', () => { cerrar(box); btn.focus(); });
     box.addEventListener('keydown', (e) => { if (e.key === 'Escape') { cerrar(box); btn.focus(); } });
@@ -623,6 +758,10 @@ document.querySelectorAll('.leg-mesa').forEach((e) => e.style.setProperty('--sw'
 document.querySelectorAll('.leg-verde').forEach((e) => e.style.setProperty('--sw', 'var(--sem-verde)'));
 document.querySelectorAll('.leg-ambar').forEach((e) => e.style.setProperty('--sw', 'var(--sem-ambar)'));
 document.querySelectorAll('.leg-rojo').forEach((e) => e.style.setProperty('--sw', 'var(--sem-rojo)'));
+document.querySelectorAll('.leg-reg').forEach((e) => e.style.setProperty('--sw', 'var(--tipo-reg)'));
+document.querySelectorAll('.leg-foco').forEach((e) => e.style.setProperty('--sw', 'var(--tipo-foco)'));
+document.querySelectorAll('.leg-nav').forEach((e) => e.style.setProperty('--sw', 'var(--tipo-nav)'));
+window.itColorTipo = (campo) => (campo === 'PROD_FOCO' ? 'var(--tipo-foco)' : campo === 'NAVIDENO' ? 'var(--tipo-nav)' : null);
 dash.draw('chart_inc', {
   mount: (el) => {
     const tip = document.createElement('div'); tip.className = 'it-tip'; tip.hidden = true;
@@ -645,13 +784,25 @@ dash.draw('chart_inc', {
     const lw = d3.max(rows, (r) => { const t = tmp.append('text').text(r.INCENTIVO); const w = t.node().getComputedTextLength(); t.remove(); return w; }) || 80;
     const vw = d3.max(rows, (r) => { const t = tmp.append('text').text(F.solesK(r.TOTAL)); const w = t.node().getComputedTextLength(); t.remove(); return w; }) || 50;
     tmp.remove();
-    const m = { l: lw + 12, r: vw + 12, t: 4, b: 4 }, bh = 22, gap = 8;
-    const H = m.t + m.b + rows.length * (bh + gap);
+    const m = { l: lw + 22, r: vw + 12, t: 4, b: 4 }, bh = 22, gap = 8, hh = 26;
+    // posición de cada fila; antes del primer adicional va un título de grupo
+    const iAd = rows.findIndex((r) => r.GRUPO === 'Adicionales');
+    const ys = rows.map((r, i) => i * (bh + gap) + (iAd >= 0 && i >= iAd ? hh : 0));
+    const H = m.t + m.b + rows.length * (bh + gap) + (iAd >= 0 ? hh : 0);
     svg.attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
     const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.TOTAL)]).range([0, W - m.l - m.r]);
     const g = svg.append('g').attr('transform', `translate(${m.l},${m.t})`);
-    const row = g.selectAll('g').data(rows).join('g').attr('transform', (r, i) => `translate(0,${i * (bh + gap)})`);
-    row.append('text').attr('x', -8).attr('y', bh / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text((r) => r.INCENTIVO);
+    if (iAd >= 0) {
+      const yh = ys[iAd] - hh + 4;
+      if (iAd > 0) g.append('line').attr('x1', -m.l).attr('x2', W - m.l).attr('y1', yh).attr('y2', yh).style('stroke', 'var(--color-border-line)');
+      g.append('text').attr('x', -m.l).attr('y', yh + 14).style('font-weight', 600).style('fill', 'var(--color-fg)').text('Adicionales del mes');
+    }
+    const row = g.selectAll('g.it-row').data(rows).join('g').attr('class', 'it-row').attr('transform', (r, i) => `translate(0,${ys[i]})`);
+    row.filter((r) => r.GRUPO === 'Adicionales').append('rect').attr('x', -m.l).attr('width', W).attr('y', -gap / 2 + 1).attr('height', bh + gap - 2).attr('rx', 4)
+      .style('fill', (r) => window.itColorTipo(r.CAMPO)).style('opacity', 0.1);
+    row.filter((r) => r.GRUPO === 'Adicionales').append('circle').attr('cx', -m.l + 6).attr('cy', bh / 2).attr('r', 4).style('fill', (r) => window.itColorTipo(r.CAMPO));
+    row.append('text').attr('x', -8).attr('y', bh / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text((r) => r.INCENTIVO)
+      .style('fill', (r) => window.itColorTipo(r.CAMPO)).style('font-weight', (r) => (r.GRUPO === 'Adicionales' ? 600 : null));
     row.append('rect').attr('height', bh).attr('width', (r) => x(r.RL)).attr('rx', 2).style('fill', dash.colors[0]);
     row.append('rect').attr('x', (r) => x(r.RL)).attr('height', bh).attr('width', (r) => x(r.MESA)).attr('rx', 2).style('fill', dash.colors[1]);
     row.append('text').attr('x', (r) => x(r.TOTAL) + 6).attr('y', bh / 2).attr('dy', '0.35em').text((r) => F.solesK(r.TOTAL));
@@ -659,7 +810,7 @@ dash.draw('chart_inc', {
       .on('pointermove', (ev, r) => {
         tip.hidden = false;
         tip.replaceChildren();
-        [[r.INCENTIVO, true], ['Rutas: ' + F.soles(r.RL)], ['Mesas: ' + F.soles(r.MESA)], ['Total: ' + F.soles(r.TOTAL)]].forEach(([t, b]) => {
+        [[r.INCENTIVO + (r.GRUPO === 'Adicionales' ? ' · adicional' : ''), true], ['Rutas: ' + F.soles(r.RL)], ['Mesas: ' + F.soles(r.MESA)], ['Total: ' + F.soles(r.TOTAL)]].forEach(([t, b]) => {
           const dv = document.createElement('div'); dv.textContent = t; if (b) dv.className = 'it-strong'; tip.append(dv);
         });
         const [px, py] = d3.pointer(ev, el);
@@ -747,6 +898,76 @@ dash.draw('chart_sem', {
   }
 });
 
+// ---------- gráfico regulares vs adicionales
+dash.draw('chart_tipo', {
+  mount: (el) => {
+    const tip = document.createElement('div'); tip.className = 'it-tip'; tip.hidden = true;
+    const svg = d3.create('svg').attr('role', 'img').attr('aria-label', 'Barras apiladas de soles a liquidar en incentivos regulares, producto foco y navideño');
+    el.append(svg.node(), tip);
+    return { svg, tip };
+  },
+  update: (el, made) => {
+    const d = dash.data('por_tipo'); const F = window.itFmt; const T = window.itTipos;
+    const { svg, tip } = made;
+    svg.selectAll('*').remove();
+    if (d.status !== 'ok' || !d.data) {
+      svg.attr('height', 40).append('text').attr('x', 0).attr('y', 20).text(d.status === 'error' ? 'No se pudo cargar el gráfico.' : '—');
+      return;
+    }
+    const rows = d.data;
+    if (!rows.length) { svg.attr('height', 40).append('text').attr('x', 0).attr('y', 20).text('Sin incentivos con estos filtros.'); return; }
+    const seg = window.itSegTipo; const PAR = { REGION: 'region', CANAL: 'canal', DISTRIBUIDOR: 'dist', SUPERVISOR: 'sup' }[seg];
+    const sel = dash.params()[PAR] || [];
+    const W = Math.max(280, el.clientWidth);
+    const lab = (r) => F.solesK(r.TOTAL) + (r.ADICIONALES ? ' · adic. ' + d3.format('.0%')(r.ADICIONALES / r.TOTAL) : '');
+    const tmp = svg.append('g');
+    const lw = Math.min(180, d3.max(rows, (r) => { const t = tmp.append('text').text(r.GRUPO); const w = t.node().getComputedTextLength(); t.remove(); return w; }) || 80);
+    const vw = d3.max(rows, (r) => { const t = tmp.append('text').text(lab(r)); const w = t.node().getComputedTextLength(); t.remove(); return w; }) || 90;
+    tmp.remove();
+    const m = { l: lw + 12, r: vw + 12, t: 4, b: 4 }, bh = rows.length > 8 ? 20 : 28, gap = rows.length > 8 ? 8 : 12;
+    const H = m.t + m.b + rows.length * (bh + gap);
+    svg.attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+    const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.TOTAL) || 1]).range([0, Math.max(40, W - m.l - m.r)]);
+    const g = svg.append('g').attr('transform', `translate(${m.l},${m.t})`);
+    const row = g.selectAll('g').data(rows).join('g').attr('transform', (r, i) => `translate(0,${i * (bh + gap)})`).attr('class', 'it-chart-click');
+    const fade = (r) => (sel.length && sel.indexOf(r.GRUPO) < 0 ? 0.35 : 1);
+    const corto = (s) => (String(s).length > 26 ? String(s).slice(0, 25) + '…' : s);
+    row.append('text').attr('x', -8).attr('y', bh / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text((r) => corto(r.GRUPO))
+      .style('font-weight', (r) => (sel.indexOf(r.GRUPO) >= 0 ? 600 : null));
+    row.each(function (r) {
+      let x0 = 0; const gr = d3.select(this);
+      T.forEach(([, f, color]) => {
+        const w = x(r[f]);
+        if (w > 0) gr.append('rect').attr('x', x0).attr('width', w).attr('height', bh).style('fill', color).style('opacity', fade(r));
+        x0 += w;
+      });
+    });
+    row.append('text').attr('x', (r) => x(r.TOTAL) + 6).attr('y', bh / 2).attr('dy', '0.35em').text(lab);
+    row.append('rect').attr('x', -m.l).attr('width', W).attr('height', bh + gap).attr('y', -gap / 2).style('fill', 'transparent')
+      .on('pointermove', (ev, r) => {
+        tip.hidden = false; tip.replaceChildren();
+        const head = document.createElement('div'); head.className = 'it-strong'; head.textContent = r.GRUPO; tip.append(head);
+        T.forEach(([n, f, color, adic]) => {
+          const dv = document.createElement('div'); const dot = document.createElement('i'); dot.className = 'it-dot'; dot.style.background = color;
+          dv.append(dot, document.createTextNode(n + (adic ? ' (adicional)' : '') + ': ' + F.soles(r[f]))); tip.append(dv);
+        });
+        [['Total: ' + F.soles(r.TOTAL), true], ['Adicionales: ' + d3.format('.1%')(r.TOTAL ? r.ADICIONALES / r.TOTAL : 0) + ' del total'],
+         [F.int(r.RUTAS_ADIC) + ' de ' + F.int(r.RUTAS) + ' rutas con algún adicional']].forEach(([t, b]) => {
+          const dv = document.createElement('div'); dv.textContent = t; if (b) dv.className = 'it-strong'; tip.append(dv);
+        });
+        const [px, py] = d3.pointer(ev, el); const tw = tip.offsetWidth;
+        tip.style.left = Math.min(Math.max(0, px + 12), el.clientWidth - tw) + 'px'; tip.style.top = (py + 12) + 'px';
+      })
+      .on('pointerleave', () => { tip.hidden = true; })
+      .on('click', (ev, r) => {
+        const cur = (dash.params()[PAR] || []).slice(); const i = cur.indexOf(r.GRUPO);
+        if (i >= 0) cur.splice(i, 1); else cur.push(r.GRUPO);
+        window.itSetFiltro(PAR, cur);
+      });
+  }
+});
+document.querySelectorAll('#seg-tipo').forEach((s) => s.addEventListener('change', () => { window.itSegTipo = s.value; dash.draw('chart_tipo'); }));
+
 // ---------- gráfico por región
 dash.draw('chart_reg', {
   mount: (el) => {
@@ -808,7 +1029,7 @@ dash.draw('chart_reg', {
 });
 
 // ---------- tablas
-window.itSort = { rutas: { k: 'TOTAL', dir: -1 }, mesas: { k: 'TOTAL', dir: -1 } };
+window.itSort = { rutas: { k: 'MONTO', dir: -1 }, mesas: { k: 'MONTO', dir: -1 } };
 window.itSearch = '';
 (function () {
   const F = window.itFmt;
@@ -818,7 +1039,17 @@ window.itSearch = '';
     return s.dir * String(va || '').localeCompare(String(vb || ''));
   };
   const td = (tr, text, cls) => { const c = document.createElement('td'); c.textContent = text; if (cls) c.className = cls; tr.append(c); };
+  // celda de un tipo de incentivo: color si es adicional, atenuada si el filtro de tipo no la incluye
+  const CLS_T = { REGULARES: '', PROD_FOCO: ' it-adic-foco', NAVIDENO: ' it-adic-nav' };
+  const NOM_T = { REGULARES: 'Regulares', PROD_FOCO: 'Producto foco', NAVIDENO: 'Navideño' };
+  const tdTipo = (tr, r, f) => td(tr, +r[f] ? F.soles(r[f]) : '–', 'num' + CLS_T[f] + (itSel(NOM_T[f], dash.params().tipo) ? '' : ' it-col-off'));
+  // título de la columna total según el filtro de tipo
+  const thTotal = () => {
+    const sel = dash.params().tipo || [];
+    document.querySelectorAll('.it-th-total').forEach((b) => { b.textContent = sel.length ? 'Total ' + (sel.length === 2 && sel.indexOf('Regulares') < 0 ? 'adicionales' : sel.join(' + ').toLowerCase()) + ' S/' : 'Total S/'; });
+  };
   const rutas = (body, cols) => {
+    thTotal();
     const d = dash.data('rl_f');
     if (d.status !== 'ok' || !d.data) {
       const tr = document.createElement('tr'); td(tr, d.status === 'error' ? 'No se pudo cargar la tabla.' : 'Cargando…'); body.replaceChildren(tr); return;
@@ -838,13 +1069,15 @@ window.itSearch = '';
     ['PCT_SO', 'PCT_BISC_LET', 'PCT_BISC_MAY', 'PCT_GC_MAY', 'PCT_EFECT'].forEach((f) => td(tr, F.pct(r[f]), 'num ' + F.cls(r[f])));
     td(tr, r.CASILLAS === null ? '–' : F.int(r.CASILLAS), 'num');
     td(tr, F.pct(r.PCT_B2B), 'num ' + F.cls(r.PCT_B2B));
-    td(tr, F.soles(r.TOTAL), 'num it-strong');
+    td(tr, F.soles(r.MONTO), 'num it-strong');
   }));
   dash.draw('tb_rutas_bonos', (body) => rutas(body, (tr, r) => {
     td(tr, (r.RL_REPETIDA === 'SI' ? '⚑ ' : '') + r.RUTA, r.RL_REPETIDA === 'SI' ? 'it-flag' : '');
     td(tr, r.DISTRIBUIDOR); td(tr, r.SUPERVISOR); td(tr, r.CANAL);
-    ['B_SO', 'B_BISC_LET', 'B_BISC_MAY', 'B_GC_MAY', 'B_EFECT', 'B_CASILLAS', 'B_PHASING', 'B_B2B', 'PROD_FOCO', 'NAVIDENO'].forEach((f) => td(tr, +r[f] ? F.soles(r[f]) : '–', 'num'));
-    td(tr, F.soles(r.TOTAL), 'num it-strong');
+    const offR = itSel('Regulares', dash.params().tipo) ? '' : ' it-col-off';
+    ['B_SO', 'B_BISC_LET', 'B_BISC_MAY', 'B_GC_MAY', 'B_EFECT', 'B_CASILLAS', 'B_PHASING', 'B_B2B'].forEach((f) => td(tr, +r[f] ? F.soles(r[f]) : '–', 'num' + offR));
+    ['REGULARES', 'PROD_FOCO', 'NAVIDENO'].forEach((f) => tdTipo(tr, r, f));
+    td(tr, F.soles(r.MONTO), 'num it-strong');
   }));
   dash.draw('cnt_rutas', (el) => {
     const d = dash.data('rl_f');
@@ -859,20 +1092,23 @@ window.itSearch = '';
       td(tr, r.MESA); td(tr, r.SUPERVISOR); td(tr, r.DISTRIBUIDOR); td(tr, r.CANAL); td(tr, F.int(r.RUTAS), 'num');
       ['PCT_SO', 'PCT_BISC_LET', 'PCT_BISC_MAY', 'PCT_EFECT'].forEach((f) => td(tr, F.pct(r[f]), 'num ' + F.cls(r[f])));
       td(tr, F.int(r.CASILLAS), 'num'); td(tr, F.pct(r.PCT_B2B), 'num ' + F.cls(r.PCT_B2B));
-      td(tr, F.soles(r.REGULARES), 'num'); td(tr, +r.NAVIDENO ? F.soles(r.NAVIDENO) : '–', 'num'); td(tr, F.soles(r.TOTAL), 'num it-strong');
+      tdTipo(tr, r, 'REGULARES'); tdTipo(tr, r, 'NAVIDENO'); td(tr, F.soles(r.MONTO), 'num it-strong');
       return tr;
     }));
     if (!rows.length) { const tr = document.createElement('tr'); td(tr, 'Ninguna mesa con estos filtros.'); body.replaceChildren(tr); }
   });
   dash.draw('cnt_mesas', (el) => { const d = dash.data('mesa_f'); el.textContent = d.status === 'ok' && d.data ? `${F.int(d.data.length)} mesas` : '—'; });
   dash.draw('tb_sup', (body) => {
+    thTotal();
     const d = dash.data('por_sup');
     if (d.status !== 'ok' || !d.data) { const tr = document.createElement('tr'); td(tr, d.status === 'error' ? 'No se pudo cargar la tabla.' : 'Cargando…'); body.replaceChildren(tr); return; }
     body.replaceChildren(...d.data.map((r) => {
       const tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(r.SUPERVISOR);
       td(tr, r.SUPERVISOR); td(tr, F.int(r.RUTAS), 'num'); td(tr, F.int(r.RUTAS_BONO), 'num');
       td(tr, F.soles(r.CUOTA_SO), 'num'); td(tr, F.soles(r.CUMP_SO), 'num'); td(tr, F.pct(r.PCT_SO), 'num ' + F.cls(r.PCT_SO));
-      td(tr, F.soles(r.BONO_RL), 'num'); td(tr, F.soles(r.BONO_MESA), 'num'); td(tr, F.soles(r.TOTAL), 'num it-strong');
+      td(tr, F.soles(r.BONO_RL), 'num'); td(tr, F.soles(r.BONO_MESA), 'num');
+      ['REGULARES', 'PROD_FOCO', 'NAVIDENO'].forEach((f) => tdTipo(tr, r, f));
+      td(tr, F.soles(r.TOTAL), 'num it-strong');
       return tr;
     }));
   });
@@ -887,7 +1123,7 @@ window.itSearch = '';
   }));
   const sorter = (attr, key, draws) => document.querySelectorAll(`[${attr}]`).forEach((b) => b.addEventListener('click', () => {
     const k = b.getAttribute(attr); const s = window.itSort[key];
-    if (s.k === k) s.dir = -s.dir; else { s.k = k; s.dir = /^(PCT|B_|TOTAL|CASILLAS|RUTAS|REGULARES|NAVIDENO|PROD)/.test(k) ? -1 : 1; }
+    if (s.k === k) s.dir = -s.dir; else { s.k = k; s.dir = /^(PCT|B_|TOTAL|MONTO|CASILLAS|RUTAS|REGULARES|NAVIDENO|PROD)/.test(k) ? -1 : 1; }
     document.querySelectorAll(`[${attr}]`).forEach((o) => o.closest('th').setAttribute('aria-sort', o.getAttribute(attr) === s.k ? (s.dir > 0 ? 'ascending' : 'descending') : 'none'));
     draws.forEach((n) => dash.draw(n));
   }));
@@ -993,17 +1229,19 @@ window.itSearch = '';
     ['PCT_BISC_MAY','% Bisc MAY','p'],['PCT_GC_MAY','% G&C MAY','p'],['PCT_EFECT','% Efectividad','p'],['PCT_B2B','% B2B','p'],
     ['CASILLAS','Casillas MSL','i'],['PCT_MSL','% MSL','p'],['B_SO','Bono SO total','m'],['B_BISC_LET','Bono Bisc LET','m'],
     ['B_BISC_MAY','Bono Bisc MAY','m'],['B_GC_MAY','Bono G&C MAY','m'],['B_EFECT','Bono efectividad','m'],['B_CASILLAS','Bono casillas MSL','m'],
-    ['B_PHASING','Bono phasing','m'],['B_B2B','Bono B2B','m'],['REGULARES','Incentivos regulares','m'],['PROD_FOCO','Prod foco','m'],
-    ['NAVIDENO','Navideño','m'],['TOTAL','Total a liquidar','m'],['RL_REPETIDA','Ruta repetida','t']];
+    ['B_PHASING','Bono phasing','m'],['B_B2B','Bono B2B','m'],['REGULARES','Incentivos regulares','m'],['PROD_FOCO','Adicional: producto foco','m'],
+    ['NAVIDENO','Adicional: navideño','m'],['TOTAL','Total a liquidar','m'],['RL_REPETIDA','Ruta repetida','t']];
   var COLS_ME = [
     ['REGION','Región','t'],['DISTRIBUIDOR','Distribuidor','t'],['SUPERVISOR','Supervisor','t'],['MESA','Mesa','t'],['CANAL','Canal','t'],
     ['SALES_GROUP','Sales group','t'],['RUTAS','Rutas','i'],['CUOTA_SO','Cuota SO S/','n'],['CUMP_SO','Venta SO S/','n'],['PCT_SO','% SO total','p'],
     ['PCT_BISC_LET','% Bisc LET','p'],['PCT_BISC_MAY','% Bisc MAY','p'],['PCT_GC_MAY','% G&C MAY','p'],['PCT_EFECT','% Efectividad','p'],
     ['PCT_B2B','% B2B','p'],['CASILLAS','Casillas MSL','i'],['PCT_MSL','% MSL','p'],['B_SO','Bono SO total','m'],['B_BISC_LET','Bono Bisc LET','m'],
     ['B_BISC_MAY','Bono Bisc MAY','m'],['B_GC_MAY','Bono G&C MAY','m'],['B_EFECT','Bono efectividad','m'],['B_CASILLAS','Bono casillas MSL','m'],
-    ['B_PHASING','Bono phasing','m'],['B_B2B','Bono B2B','m'],['REGULARES','Incentivos regulares','m'],['NAVIDENO','Navideño','m'],['TOTAL','Total a liquidar','m']];
+    ['B_PHASING','Bono phasing','m'],['B_B2B','Bono B2B','m'],['REGULARES','Incentivos regulares','m'],['NAVIDENO','Adicional: navideño','m'],['TOTAL','Total a liquidar','m']];
   var COLS_SUP = [['SUPERVISOR','Supervisor','t'],['RUTAS','Rutas','i'],['RUTAS_BONO','Rutas con bono','i'],['CUOTA_SO','Cuota SO S/','n'],
-    ['CUMP_SO','Venta SO S/','n'],['PCT_SO','% SO total','p'],['BONO_RL','Bono rutas S/','m'],['BONO_MESA','Bono mesas S/','m'],['TOTAL','Total S/','m']];
+    ['CUMP_SO','Venta SO S/','n'],['PCT_SO','% SO total','p'],['BONO_RL','Bono rutas S/','m'],['BONO_MESA','Bono mesas S/','m'],
+    ['REGULARES','Regulares S/','m'],['PROD_FOCO','Adicional: producto foco S/','m'],['NAVIDENO','Adicional: navideño S/','m'],['TOTAL','Total S/','m']];
+  var FILL_ADIC = { PROD_FOCO: 'FF1F8A84', NAVIDENO: 'FFB23A73' };
   var FMT = { n: '#,##0', m: '#,##0.0', p: '0.0%', i: '0' };
   var FONT = { name: 'Calibri', size: 8 };
 
@@ -1018,7 +1256,7 @@ window.itSearch = '';
     ws.eachRow(function (row, i) {
       row.eachCell({ includeEmpty: true }, function (cell, j) {
         cell.font = i === 1 ? { name: 'Calibri', size: 8, bold: true, color: { argb: 'FFFFFFFF' } } : FONT;
-        if (i === 1) { cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF4F2170' } }; cell.alignment = { vertical: 'middle', wrapText: true }; }
+        if (i === 1) { cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: (cols[j - 1] && FILL_ADIC[cols[j - 1][0]]) || 'FF4F2170' } }; cell.alignment = { vertical: 'middle', wrapText: true }; }
         else if (cols[j - 1] && FMT[cols[j - 1][2]]) cell.numFmt = FMT[cols[j - 1][2]];
       });
     });
@@ -1044,12 +1282,14 @@ window.itSearch = '';
     var filas = [['Tablero de incentivos · Perú TT', ''], ['Periodo', m.periodo || ''], ['Datos actualizados', m.actualizado || ''],
       ['Descargado', new Date().toLocaleString('es-PE')], ['', ''], ['Filtros aplicados', ''],
       ['Región', lista(p.region, 'Todas')], ['Distribuidor', lista(p.dist, 'Todos')], ['Supervisor', lista(p.sup, 'Todos')], ['Canal', lista(p.canal, 'Todos')],
+      ['Tipo de incentivo', lista(p.tipo, 'Todos (regulares y adicionales)')],
       ['', ''], ['Rutas', rl.length], ['Mesas', me.length]];
     filas.forEach(function (f, i) { info.getCell(i + 1, 1).value = f[0]; info.getCell(i + 1, 2).value = f[1]; });
     info.getColumn(1).width = 22; info.getColumn(2).width = 40;
     info.eachRow(function (row, i) { row.eachCell({ includeEmpty: true }, function (cell, j) { cell.font = { name: 'Calibri', size: 8, bold: i === 1 || i === 6 || j === 1 }; }); });
-    hoja(wb, 'Rutas', COLS_RL, rl);
-    hoja(wb, 'Mesas', COLS_ME, me);
+    var conTipo = p.tipo && p.tipo.length ? [['MONTO', 'Total ' + p.tipo.join(' + ').toLowerCase(), 'm']] : [];
+    hoja(wb, 'Rutas', COLS_RL.concat(conTipo), rl);
+    hoja(wb, 'Mesas', COLS_ME.concat(conTipo), me);
     hoja(wb, 'Supervisores', COLS_SUP, sup);
     return wb;
   }
@@ -1058,7 +1298,7 @@ window.itSearch = '';
   function nombreArchivo() {
     var m = window.__meta || {}, p = dash.params();
     var per = (m.periodo || 'incentivos').split(' ')[0];
-    var sel = [].concat(p.region || [], p.dist || [], p.sup || [], p.canal || []);
+    var sel = [].concat(p.region || [], p.dist || [], p.sup || [], p.canal || [], p.tipo || []);
     var filtro = sel.length > 3 ? sel.slice(0, 3).join('_') + '_y_' + (sel.length - 3) + '_mas' : sel.join('_');
     var base = 'Incentivos_PE_TT_' + per + (filtro ? '_' + filtro : '') + '_' + new Date().toISOString().slice(0, 10);
     return base.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9_.-]+/g, '_') + '.xlsx';
@@ -1090,7 +1330,7 @@ window.itSearch = '';
 <script>
 window.__redibujar();
 var __t, __w = new Map();
-function __redibujarGraficos() { clearTimeout(__t); __t = setTimeout(function () { window.dash.draw('chart_inc'); window.dash.draw('chart_reg'); window.dash.draw('chart_sem'); }, 120); }
+function __redibujarGraficos() { clearTimeout(__t); __t = setTimeout(function () { window.dash.draw('chart_inc'); window.dash.draw('chart_reg'); window.dash.draw('chart_sem'); window.dash.draw('chart_tipo'); }, 120); }
 window.addEventListener('resize', __redibujarGraficos);
 if (window.ResizeObserver) {
   var __ro = new ResizeObserver(function (entries) {
